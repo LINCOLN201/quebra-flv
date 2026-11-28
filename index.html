@@ -1574,8 +1574,10 @@ function dashPend() { try { return JSON.parse(lsLer(KEY_DASH_PEND) || "{}") || {
 function dashEnviar() {
   if (!dashCodigo()) return;
   const itens = PRODUTOS.filter(p => p.k in qtd).map(p => ({ cod: p.cod, nome: p.nome, qtd: somar(qtd[p.k]), un: p.emb.split(" ")[0], est: curto[p.s] }));
+  // refeitório vai junto: o sistema guarda e lança na planilha (aba do dia) sozinho
+  const refeitorio = PRODUTOS.filter(p => temRef(p.k)).map(p => ({ cod: p.cod, nome: p.nome, qtd: somar(qtdR[p.k]), un: p.emb.split(" ")[0] })).filter(i => i.qtd > 0);
   const lote = dashLote(), pend = dashPend();
-  pend[lote] = { data: lancDia(), lote, itens };
+  pend[lote] = { data: lancDia(), lote, itens, refeitorio };
   lsPor(KEY_DASH_PEND, JSON.stringify(pend));
   dashDespachar();
 }
@@ -1650,7 +1652,7 @@ function renderPassos() {
   $("fPassos").innerHTML =
     linha("Avarias", !nAv ? "nenhuma" : !cod ? "falta ligar com código" : feito.fim ? "enviadas ao site" : `${nAv} para o site`) +
     linha("PDF", !ks.length ? "nada lançado" : !cod ? "falta ligar com código" : nP ? "aguardando internet" : feito.fim ? "indo para o e-mail" : "vai para o e-mail da empresa") +
-    linha("Refeitório", !nAp ? "nenhum" : feito.fim ? (ligado ? "enviado à planilha" : "conferir no WhatsApp") : ligado ? `${nAp} para a planilha` : `${nAp} para o líder no WhatsApp`);
+    linha("Refeitório", !nAp ? "nenhum" : cod ? (feito.fim ? "enviado ao sistema e à planilha" : `${nAp} para o sistema e a planilha`) : feito.fim ? (ligado ? "enviado à planilha" : "conferir no WhatsApp") : ligado ? `${nAp} para a planilha` : `${nAp} para o líder no WhatsApp`);
 }
 function limparLancados() { lsTira(KEY_ZAP); qtd = {}; qtdR = {}; enviados = {}; feito = {}; salvar(); salvarR(); try { localStorage.setItem(KEY_FEITO, "{}"); } catch (e) {} }
 const diaConcluido = () => !!feito.fimH && feito.fimH === hashTxt(JSON.stringify([qtd, qtdR]));
@@ -1677,6 +1679,7 @@ function pedirZerar() { if (chaves().length) abrirPop("zerar"); }
 function apagarLista() { lsTira(KEY_VOLTA); $("popZerar").hidden = true; $("simLimpar").click(); }
 function zerarDepoisDeEnviar() {
   if (!diaConcluido()) return; // sem código, por exemplo: nada foi enviado, então nada é apagado
+  if (dashCodigo()) { setTimeout(apagarLista, 1200); return; } // tudo foi para o sistema (fica guardado até a internet confirmar)
   if (urlPlanilha()) {
     let n = 0;
     const iv = setInterval(() => { n++; if (!aEnviar().some(x => x.falta > 0)) { clearInterval(iv); apagarLista(); } else if (n > 20) clearInterval(iv); }, 1000);
@@ -1700,6 +1703,8 @@ function concluir() {
   $("dataPdf").value = $("envData").value = lancDia();
   let n = 0;
   if (cod) { dashEnviar(); n = pdfEnfileirar(); pdfDespachar(); feito.fimH = h; marcarFeito("fim"); }
+  // com o código, o refeitório já foi junto para o sistema (que lança na planilha): não manda de novo nem pelo WhatsApp
+  if (cod) { msg(`Avarias e refeitório enviados ao sistema e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail.`); return; }
   const temNovo = aEnviar().some(x => x.falta > 0);
   if (temNovo && urlPlanilha()) enviar(false);
   else if (temNovo) mandarLider(false);
