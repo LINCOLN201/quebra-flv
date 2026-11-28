@@ -105,6 +105,58 @@ li.row.has::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width
 .rm.ed{color:var(--accent-ink)}
 li.row.r.has{background:linear-gradient(90deg,color-mix(in srgb,var(--d0) 14%,transparent),transparent 75%)}
 li.row.r.has::after{background:var(--d0)}
+/* lista compacta: uma linha por produto; tocar abre o teclado */
+li.row.c{grid-template-columns:minmax(0,1fr) auto;padding:11px 14px 11px 16px;cursor:pointer;-webkit-user-select:none;user-select:none}
+li.row.c:active{background:var(--surface-2)}
+li.row.c .pname{font-size:15px}
+li.row.c .pmeta{margin-top:2px}
+.vals{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.val{font-size:13px;font-weight:700;padding:4px 9px;border-radius:9px;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent-ink)}
+.val.r{background:color-mix(in srgb,var(--d0) 18%,transparent);color:var(--d0)}
+.abrir{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent-ink);font-size:24px;font-weight:600;line-height:1}
+li.row.c.has{background:transparent}
+li.row.c.has::after{display:none}
+/* mais lançados */
+.freq{margin:0 0 12px}
+.freq small{display:block;color:var(--muted);font-size:12.5px;padding:0 4px 6px}
+.freq div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:0 16px 2px}
+.freq div::-webkit-scrollbar{display:none}
+.freq button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:12px;cursor:pointer}
+/* status de envio no topo */
+.stp{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
+.stp.pend{background:var(--warn-bg);color:var(--warn-fg)}
+.stp.off{background:var(--chip);color:var(--muted)}
+/* botão fixo de concluir na lista */
+.barraC{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:6;pointer-events:none}
+.barraC .wrap{padding-block:0 8px}
+.barraC button{pointer-events:auto;width:100%;border:0;border-radius:16px;background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:700;font-size:16px;padding:15px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.barraC button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+main.comBarra .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+body.comBarra .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body.tkAberto .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
+/* teclado grande */
+.tk .panel{gap:10px}
+.tkTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tkTop b{display:block;font-family:var(--display);font-size:20px;line-height:1.15}
+.tkTop small{color:var(--muted);font-size:13px}
+.tkX{border:0;background:var(--chip);color:var(--muted);width:34px;height:34px;border-radius:999px;font-size:20px;cursor:pointer;flex:none}
+.tkTipo{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border-radius:14px;padding:4px}
+.tkTipo button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px;padding:10px;border-radius:11px;cursor:pointer}
+.tkTipo button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+.tkTipo button.r[aria-pressed="true"]{background:color-mix(in srgb,var(--d0) 18%,transparent);color:var(--d0)}
+.tkTipo small{display:block;font-size:12px;font-weight:600;opacity:.85}
+.tkVis{text-align:right;padding:4px 2px 0;min-height:76px}
+.tkExp{font-family:var(--display);font-weight:700;font-size:40px;line-height:1.1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tkExp.vz{color:var(--muted);opacity:.5}
+.tkTot{color:var(--muted);font-size:14px;font-weight:600;min-height:18px}
+.tkGrade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tkGrade button{border:0;border-radius:14px;background:var(--surface-2);color:var(--fg);font-family:var(--display);font-weight:700;font-size:26px;height:56px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tkGrade button:active{background:var(--chip)}
+.tkGrade .op{color:var(--accent-ink);background:var(--accent-soft)}
+.tkGrade .sv{grid-column:span 2;background:var(--accent);color:var(--accent-fg);font-family:var(--body);font-size:17px}
+.tkGrade .z{grid-column:span 2}
+.tkGrade button:focus-visible,.tkTipo button:focus-visible,.tkX:focus-visible,.tkApaga:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tkApaga{border:0;background:transparent;color:var(--danger);font:inherit;font-weight:600;font-size:14px;padding:6px;cursor:pointer;justify-self:center}
 .rsplit{display:flex;gap:8px;flex-wrap:wrap}
 .rsplit span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--surface-2)}
 .rsplit span b{font-family:var(--display);font-size:16px}
@@ -279,6 +331,7 @@ header.top .wrap{padding-block:10px;gap:10px}
   <div class="wrap">
     <div class="brand">
       <div><h1>Quebra FLV</h1><small id="hoje"></small></div>
+      <span class="stp off" id="stTopo" hidden></span>
     </div>
     <div class="searchrow">
       <div class="search">
@@ -296,6 +349,7 @@ header.top .wrap{padding-block:10px;gap:10px}
 <main id="main">
   <section id="viewProd"><div class="wrap">
     <div class="lido" id="lido" hidden><span>Código lido: <code id="lidoCod"></code></span><button class="link" id="trocar" type="button">Não é esse produto?</button></div>
+    <div class="freq" id="freq" hidden><small>Mais lançados</small><div id="freqLista"></div></div>
     <div class="status"><span id="info"></span><span id="info2"></span></div>
     <ul class="list" id="lista"></ul>
     <div class="empty" id="vazio" hidden></div>
@@ -321,6 +375,26 @@ header.top .wrap{padding-block:10px;gap:10px}
     </div>
   </div></section>
 </main>
+
+<div class="barraC" id="barraC" hidden><div class="wrap"><button type="button" id="concluirLista"></button></div></div>
+
+<div class="sheet tk" id="tecl" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="tkNome">
+    <div class="tkTop"><div><b id="tkNome"></b><small id="tkCod"></small></div><button class="tkX" type="button" id="tkFechar" aria-label="Fechar sem salvar">×</button></div>
+    <div class="tkTipo" role="group" aria-label="Tipo do lançamento">
+      <button type="button" id="tkAv" data-tipo="av" aria-pressed="true">Avaria<small id="tkAvJa"></small></button>
+      <button type="button" class="r" id="tkRf" data-tipo="rf" aria-pressed="false">Refeitório<small id="tkRfJa"></small></button>
+    </div>
+    <div class="tkVis" aria-live="polite"><div class="tkExp" id="tkExp">0</div><div class="tkTot" id="tkTot"></div></div>
+    <div class="tkGrade" id="tkGrade">
+      <button type="button" data-t="7">7</button><button type="button" data-t="8">8</button><button type="button" data-t="9">9</button><button type="button" data-t="del" aria-label="Apagar o último número">⌫</button>
+      <button type="button" data-t="4">4</button><button type="button" data-t="5">5</button><button type="button" data-t="6">6</button><button type="button" class="op" data-t="+" aria-label="Somar outra pesagem">+</button>
+      <button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t=",">,</button>
+      <button type="button" class="z" data-t="0">0</button><button type="button" class="sv" id="tkSalvar">Salvar</button>
+    </div>
+    <button class="tkApaga" type="button" id="tkApaga" hidden>Tirar este lançamento</button>
+  </div>
+</div>
 
 <div class="sheet" id="novo" hidden>
   <form class="panel" id="formNovo" role="dialog" aria-modal="true" aria-labelledby="novoTitle" novalidate>
@@ -622,15 +696,37 @@ function render() {
   $("limparBusca").hidden = !$("q").value;
   $("lido").hidden = !(foco && lidoAtual);
   if (foco && lidoAtual) $("lidoCod").textContent = lidoAtual;
+  renderFreq();
   totais();
+}
+// mais lançados (conta guardada no celular a cada lançamento salvo)
+const KEY_FREQ = "quebra-flv-freq-v1";
+let freq = {};
+try { freq = JSON.parse(localStorage.getItem(KEY_FREQ) || "{}") || {}; } catch (e) { freq = {}; }
+function contarFreq(k) { freq[k] = (freq[k] || 0) + 1; try { localStorage.setItem(KEY_FREQ, JSON.stringify(freq)); } catch (e) {} }
+function renderFreq() {
+  const mostrar = vista === "produtos" && !foco && !$("q").value.trim() && filtro === "todos";
+  const top = mostrar ? PRODUTOS.filter(p => (freq[p.k] || 0) >= 2).sort((a, b) => freq[b.k] - freq[a.k]).slice(0, 8) : [];
+  $("freq").hidden = !top.length;
+  $("freqLista").innerHTML = top.map(p => `<button type="button" data-abrir="${p.k}">${esc(p.nome.replace(/\s+(KG|UND?|UNID)$/i, "").toLowerCase().replace(/^./, c => c.toUpperCase()))}</button>`).join("");
 }
 
 function campo(p, ref, lanc) {
   const v = (ref ? qtdR : qtd)[p.k] || "", u = p.emb.split(" ")[0], nome = ref ? "Refeitório" : "Avaria";
   return `<div class="qty">${lanc ? "" : `<span class="lb">${nome}</span>`}<button class="plus" type="button" aria-label="Somar mais uma quantidade">+</button><input type="text" inputmode="decimal" enterkeyhint="done" ${ref ? 'data-ref="1"' : ""} id="${lanc ? "l" : "q"}${ref ? "r" : ""}_${p.s}_${p.cod}" value="${esc(v)}" placeholder="0" aria-label="${nome} de ${esc(p.nome)}"><span class="u">${u}</span><small class="soma" hidden></small></div>`;
 }
-// lista de produtos: dois campos (avaria e refeitório); lançados: só o campo da seção
+// lista de produtos: uma linha por produto (tocar abre o teclado); lançados: só o campo da seção
+function linhaCompacta(p) {
+  const u = p.emb.split(" ")[0].toLowerCase(), est = filtro === "todos" ? `<i class="dot d${p.s}" title="${curto[p.s]}"></i>` : "";
+  const vals = [p.k in qtd ? `<span class="val">Avaria ${esc(qtd[p.k])} ${u}</span>` : "", p.k in qtdR ? `<span class="val r">Refeitório ${esc(qtdR[p.k])} ${u}</span>` : ""].join("");
+  return `<li class="row c${vals ? " has" : ""}" data-k="${p.k}" data-abrir="${p.k}" role="button" tabindex="0" aria-label="Lançar ${esc(p.nome)}">
+      <div><div class="pname">${esc(p.nome)}</div>
+      <div class="pmeta">${est}<span>Cód. ${p.cod}</span>${p.meu ? `<span class="tag ${p.cod.length >= 8 ? "prov" : "meu"}">${p.cod.length >= 8 ? "Código EAN" : "Cadastrado"}</span><button class="rm ed" type="button" data-ed="${p.k}">Editar</button><button class="rm" type="button" data-rm="${p.k}">Excluir</button>` : ""}</div></div>
+      ${vals ? `<div class="vals">${vals}</div>` : `<span class="abrir" aria-hidden="true">+</span>`}
+    </li>`;
+}
 function linha(p, lanc, ref) {
+  if (!lanc) return linhaCompacta(p);
   const tem = lanc || p.k in qtd || p.k in qtdR;
   const est = !lanc && filtro === "todos" ? `<i class="dot d${p.s}" title="${curto[p.s]}"></i>` : "";
   return `<li class="row${tem ? " has" : ""}${lanc ? " l" : ""}${ref ? " r" : ""}" data-k="${p.k}">
@@ -706,6 +802,10 @@ function mostrarVista(v) {
 function totais() {
   const n = chaves().length;
   $("badge").textContent = n; $("badge").classList.toggle("zero", !n);
+  const barra = vista === "produtos" && n > 0 && $("tecl").hidden;
+  $("barraC").hidden = !barra; $("main").classList.toggle("comBarra", barra); document.body.classList.toggle("comBarra", barra);
+  try { renderDash(); } catch (e) { /* no começo da página o código do Painel ainda não carregou */ }
+  $("concluirLista").textContent = `${n} ${n === 1 ? "lançado" : "lançados"} · Concluir e enviar`;
   if (vista === "lancados") renderResumo();
 }
 
@@ -716,7 +816,7 @@ $("irProdutos").addEventListener("click", () => { mostrarVista("produtos"); $("q
 $("q").addEventListener("focus", () => { if (vista !== "produtos") mostrarVista("produtos"); });
 $("q").addEventListener("input", () => { foco = null; clearTimeout(t); t = setTimeout(() => { limite = PAGE; render(); window.scrollTo(0, 0); }, 120); });
 $("q").addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); const v = $("q").value.trim(); if (/^\d{8,14}$/.test(v) && !PRODUTOS.some(p => p.cod === v)) { tratarCodigo(v); return; } const i = document.querySelector("#lista input"); if (i) i.focus(); }
+  if (e.key === "Enter") { e.preventDefault(); const v = $("q").value.trim(); if (/^\d{8,14}$/.test(v) && !PRODUTOS.some(p => p.cod === v)) { tratarCodigo(v); return; } const li = document.querySelector("#lista li[data-abrir]"); if (li) abrirTeclado(li.dataset.abrir); }
 });
 $("limparBusca").addEventListener("click", () => { foco = null; $("q").value = ""; limite = PAGE; render(); $("q").focus(); });
 $("chips").addEventListener("click", e => {
@@ -766,7 +866,7 @@ $("formNovo").addEventListener("submit", e => {
   $("novo").hidden = true;
   if (pendente) { ligar(pendente, s + ":" + cod); mostrarProduto(s + ":" + cod, pendente, true); pendente = null; toast("Produto cadastrado e ligado ao código"); }
   else { $("q").value = cod; foco = null; filtro = "todos"; limite = PAGE; chips(); render(); toast("Produto cadastrado"); }
-  if (!q) { const i = document.querySelector("#lista input"); if (i) i.focus(); }
+  if (!q) { const li = document.querySelector("#lista li[data-abrir]"); if (li) abrirTeclado(li.dataset.abrir); }
 });
 function abrirEdicao(k) {
   const x = extras.find(e => e.s + ":" + e.cod === k); if (!x) return;
@@ -852,6 +952,82 @@ $("main").addEventListener("focusout", e => {
   inp.value = k in loja ? loja[k] : "";
   inp.parentElement.querySelector(".soma").hidden = true;
 });
+
+// ---- teclado grande: tocar no produto abre; Avaria ou Refeitório; "+" soma pesagens ----
+let tk = null; // { k, tipo: "av"|"rf", exp }
+function abrirTeclado(k, somarAoQueTem) {
+  const p = PRODUTOS.find(x => x.k === k); if (!p) return;
+  const tipo = !(k in qtd) && k in qtdR ? "rf" : "av";
+  const ja = (tipo === "rf" ? qtdR : qtd)[k] || "";
+  tk = { k, tipo, exp: ja ? (somarAoQueTem ? ja + "+" : ja) : "" };
+  $("tkNome").textContent = p.nome; $("tkCod").textContent = "Cód. " + p.cod + " · " + curto[p.s];
+  if (somarAoQueTem && ja) toast("Já tinha " + ja + " " + p.emb.split(" ")[0].toLowerCase() + ". Digite o novo peso para somar.");
+  $("tecl").hidden = false; document.body.classList.add("tkAberto"); desenharTeclado(); totais();
+  setTimeout(() => $("tkSalvar").focus({ preventScroll: true }), 30);
+}
+function desenharTeclado() {
+  if (!tk) return;
+  const p = PRODUTOS.find(x => x.k === tk.k), u = p.emb.split(" ")[0].toLowerCase();
+  $("tkAv").setAttribute("aria-pressed", String(tk.tipo === "av")); $("tkRf").setAttribute("aria-pressed", String(tk.tipo === "rf"));
+  $("tkAvJa").textContent = qtd[tk.k] ? `já tem ${qtd[tk.k]} ${u}` : ""; $("tkRfJa").textContent = qtdR[tk.k] ? `já tem ${qtdR[tk.k]} ${u}` : "";
+  const e = tk.exp.replace(/\+/g, " + ");
+  $("tkExp").textContent = e || "0"; $("tkExp").classList.toggle("vz", !e);
+  const tot = somar(tk.exp);
+  $("tkTot").textContent = tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? u : "";
+  $("tkSalvar").textContent = tot > 0 ? `Salvar ${fmt(tot)} ${u}` : tk.exp || (tk.tipo === "av" ? qtd : qtdR)[tk.k] ? "Salvar zero" : "Salvar";
+  $("tkApaga").hidden = !(tk.tipo === "av" ? qtd : qtdR)[tk.k];
+}
+function teclar(t) {
+  if (!tk) return;
+  let e = tk.exp;
+  if (t === "del") e = e.slice(0, -1);
+  else if (t === "+") { if (e && !/[+,]$/.test(e)) e += "+"; }
+  else if (t === ",") { const ult = e.split("+").pop(); if (!ult.includes(",")) e += ult ? "," : "0,"; }
+  else if (/^\d$/.test(t)) { const ult = e.split("+").pop(); if (ult === "0") e = e.slice(0, -1); if (ult.length < 9) e += t; }
+  tk.exp = e; desenharTeclado();
+}
+function fecharTeclado() { $("tecl").hidden = true; document.body.classList.remove("tkAberto"); tk = null; totais(); }
+function salvarTeclado(apagar) {
+  if (!tk) return;
+  const loja = tk.tipo === "rf" ? qtdR : qtd, tot = apagar ? 0 : somar(tk.exp), p = PRODUTOS.find(x => x.k === tk.k);
+  const antes = loja[tk.k];
+  if (tot > 0) { loja[tk.k] = fmt(tot); contarFreq(tk.k); } else delete loja[tk.k];
+  salvar(); salvarR();
+  const nome = tk.tipo === "rf" ? "Refeitório" : "Avaria";
+  fecharTeclado(); render();
+  toast(tot > 0 ? `${nome}: ${p.nome} ${fmt(tot)} ${p.emb.split(" ")[0].toLowerCase()}` : antes ? `${nome} de ${p.nome} tirada` : "Nada lançado");
+  if (foco) { foco = null; lidoAtual = null; }
+}
+$("tkGrade").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) teclar(b.dataset.t); });
+$("tkSalvar").addEventListener("click", () => salvarTeclado(false));
+$("tkApaga").addEventListener("click", () => salvarTeclado(true));
+$("tkFechar").addEventListener("click", fecharTeclado);
+$("tecl").addEventListener("click", e => { if (e.target.id === "tecl") fecharTeclado(); });
+[$("tkAv"), $("tkRf")].forEach(b => b.addEventListener("click", () => {
+  if (!tk) return; tk.tipo = b.dataset.tipo; tk.exp = (tk.tipo === "rf" ? qtdR : qtd)[tk.k] || ""; desenharTeclado();
+}));
+document.addEventListener("keydown", e => {
+  if ($("tecl").hidden) return;
+  if (/^[0-9]$/.test(e.key)) teclar(e.key);
+  else if (e.key === "," || e.key === ".") teclar(",");
+  else if (e.key === "+") teclar("+");
+  else if (e.key === "Backspace") teclar("del");
+  else if (e.key === "Enter") salvarTeclado(false);
+  else if (e.key === "Escape") fecharTeclado();
+  else return;
+  e.preventDefault();
+});
+// tocar na linha do produto (ou num "mais lançados") abre o teclado
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-ed],[data-rm]")) return;
+  const el = e.target.closest("[data-abrir]"); if (!el || !$("main").contains(el)) return;
+  abrirTeclado(el.dataset.abrir);
+});
+$("main").addEventListener("keydown", e => {
+  const el = e.target.closest && e.target.closest("li[data-abrir]");
+  if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirTeclado(el.dataset.abrir); }
+});
+$("concluirLista").addEventListener("click", () => { abrirFolha(); concluir(); });
 
 // ---- painel de impressão ----
 function toast(m) { const el = $("toast"); el.textContent = m; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 2600); }
@@ -1323,10 +1499,7 @@ function mostrarProduto(k, cod, semSoma) {
   foco = k; lidoAtual = cod; filtro = "todos"; limite = PAGE;
   $("q").value = p.nome; chips(); render(); window.scrollTo(0, 0);
   const li = document.querySelector("#lista li"); if (li) li.classList.add("flash");
-  const i = document.querySelector("#lista input"); if (i) setTimeout(() => {
-    if (qtd[k] && !semSoma) { i.value = qtd[k] + "+"; toast("Já tinha " + qtd[k] + " " + p.emb.split(" ")[0] + ". Digite o novo peso para somar."); }
-    i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {}
-  }, 60);
+  setTimeout(() => abrirTeclado(k, !semSoma), 60);
 }
 function tratarCodigo(cod) {
   cod = String(cod).replace(/\D/g, "");
@@ -1603,6 +1776,12 @@ function renderDash() {
   const lig = !!dashCodigo(), ruim = !!lsLer(KEY_DASH_RUIM), n = Object.keys(dashPend()).length, ok = lsLer(KEY_DASH_OK);
   $("dashSt").textContent = !lig ? "Painel: não ligado" : ruim ? "Painel: código recusado" : n ? "Painel: aguardando internet" : ok ? `Painel: ✓ enviado às ${ok}` : "Painel: ligado";
   $("dashLigar").textContent = !lig || ruim ? "Ligar com código" : "Trocar código";
+  const st = $("stTopo");
+  if (st) {
+    st.hidden = !lig && !chaves().length;
+    st.textContent = !lig ? "Celular não ligado" : ruim ? "Código recusado" : n ? "Aguardando internet" : ok ? `Enviado ${ok}` : "Ligado";
+    st.className = "stp" + (!lig || ruim ? " off" : n ? " pend" : "");
+  }
 }
 function dashAbrir() { $("dashInput").value = ""; $("dashMsg").hidden = true; $("dashCfg").hidden = false; }
 $("dashLigar").addEventListener("click", dashAbrir);
