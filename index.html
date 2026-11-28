@@ -668,10 +668,24 @@ let foco = null, lidoAtual = null; // produto mostrado após leitura do código 
 function filtrados() {
   if (foco) { const p = PRODUTOS.find(x => x.k === foco); if (p) return [p]; foco = null; }
   const termos = norm($("q").value.trim()).split(/\s+/).filter(Boolean);
-  return PRODUTOS.filter(p => {
+  const achados = PRODUTOS.filter(p => {
     if (/^\d$/.test(filtro) && p.s !== +filtro) return false;
     return termos.every(t => p.busca.includes(t));
   });
+  if (!termos.length) return achados;
+  // na busca, o que já foi lançado vem primeiro: lançado hoje, depois os mais lançados de antes,
+  // (antes de tudo, quem tem as palavras começando pelo que foi digitado) ("t kg" acha TOMATE KG); empate fica em ordem alfabética
+  const nota = p => {
+    const palavras = p.busca.split(/\s+/);
+    let n = 0;
+    if (termos.every(t => palavras.some(w => w.startsWith(t)))) n += 1000000; // todas as palavras digitadas começam palavras do nome
+    if (p.k in qtd || p.k in qtdR) n += 100000;
+    n += Math.min(freq[p.k] || 0, 999) * 100;
+    termos.forEach(t => { if (palavras.some(w => w.startsWith(t))) n += 10; });
+    if (palavras[0] && palavras[0].startsWith(termos[0])) n += 5;
+    return n;
+  };
+  return achados.map((p, i) => [p, nota(p), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]);
 }
 
 function somar(v) { return String(v || "").split("+").reduce((s, x) => { const n = parseFloat(x.replace(",", ".")); return s + (isFinite(n) ? n : 0); }, 0); }
