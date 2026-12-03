@@ -1768,7 +1768,8 @@ $("fDigitado").addEventListener("click", () => {
 // celular novo do líder: abrir o app pelo link ...#ligar (sem opção na tela)
 if (location.hash === "#ligar") {
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-  setTimeout(() => { abrirCfg(); if (!$("cfgUrl").value) $("cfgUrl").value = "https://script.google.com/a/macros/superdonadecasa.com.br/s/AKfycbyxY1s0cLSPpsndCuqcf3LLI10NsjNj4FqimXy8O6nGLWlMwCjUEKYSCkAikEFU0xHjwg/exec"; }, 0);
+  // Águas Claras 02 (03/12/2026): sem planilha de refeitório ligada; o endereço da planilha da 111 não vem mais preenchido
+  setTimeout(() => { abrirCfg(); }, 0);
 }
 // ---- avarias para o Painel (campo principal) ----
 // Cada lote vai guardado no celular até o servidor confirmar: sem internet, sai depois.
@@ -1829,7 +1830,7 @@ $("dashSalvar").addEventListener("click", () => {
   if (c.length !== 16) { $("dashMsg").textContent = "O código tem 16 letras e números."; $("dashMsg").hidden = false; return; }
   lsPor(KEY_DASH, c); lsTira(KEY_DASH_RUIM); $("dashCfg").hidden = true; toast("Celular ligado ao Painel"); dashDespachar();
 });
-// Concluir: avarias vão ao site, os PDFs vão ao e-mail da empresa e o aproveitamento segue para o líder (ou para a planilha)
+// Concluir: avarias e refeitório vão ao sistema, os PDFs vão ao e-mail da AC2 (sem código: aproveitamento para o líder ou a planilha)
 const KEY_PDF_PEND = "quebra-flv-pdf-pend";
 const TIPOS_PDF = [["AVARIAS", "AVARIA", k => k in qtd], ["APROVEITAMENTO REFEITÓRIO", "REFEITORIO", temRef]];
 function pdfPend() { try { return JSON.parse(lsLer(KEY_PDF_PEND) || "{}") || {}; } catch (e) { return {}; } }
@@ -1867,8 +1868,8 @@ function renderPassos() {
   const linha = (a, b) => `<li><b>${a}</b><span>${b}</span></li>`;
   $("fPassos").innerHTML =
     linha("Avarias", !nAv ? "nenhuma" : !cod ? "falta ligar com código" : feito.fim ? "enviadas ao site" : `${nAv} para o site`) +
-    linha("PDF", !ks.length ? "nada lançado" : !cod ? "falta ligar com código" : nP ? "aguardando internet" : feito.fim ? "indo para o e-mail" : "vai para o e-mail da empresa") +
-    linha("Refeitório", !nAp ? "nenhum" : cod ? (feito.fim ? "enviado ao sistema e à planilha" : `${nAp} para o sistema e a planilha`) : feito.fim ? (ligado ? "enviado à planilha" : "conferir no WhatsApp") : ligado ? `${nAp} para a planilha` : `${nAp} para o líder no WhatsApp`);
+    linha("PDF", !ks.length ? "nada lançado" : !cod ? "falta ligar com código" : nP ? "aguardando internet" : feito.fim ? "indo para o e-mail" : "vai para o e-mail da AC2") +
+    linha("Refeitório", !nAp ? "nenhum" : cod ? (feito.fim ? "enviado ao sistema" : `${nAp} para o sistema`) : feito.fim ? (ligado ? "enviado à planilha" : "conferir no WhatsApp") : ligado ? `${nAp} para a planilha` : `${nAp} para o líder no WhatsApp`);
 }
 function limparLancados() { lsTira(KEY_ZAP); qtd = {}; qtdR = {}; enviados = {}; feito = {}; salvar(); salvarR(); try { localStorage.setItem(KEY_FEITO, "{}"); } catch (e) {} }
 const diaConcluido = () => !!feito.fimH && feito.fimH === hashTxt(JSON.stringify([qtd, qtdR]));
@@ -1919,7 +1920,7 @@ function concluir() {
   $("dataPdf").value = $("envData").value = lancDia();
   let n = 0;
   if (cod) { dashEnviar(); n = pdfEnfileirar(); pdfDespachar(); feito.fimH = h; marcarFeito("fim"); }
-  // com o código, o refeitório já foi junto para o sistema (que lança na planilha): não manda de novo nem pelo WhatsApp
+  // com o código, o refeitório já foi junto para o sistema (entra direto no Aproveitamento): não manda de novo nem pelo WhatsApp
   if (cod) { msg(`Avarias e refeitório enviados ao sistema e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail.`); return; }
   const temNovo = aEnviar().some(x => x.falta > 0);
   if (temNovo && urlPlanilha()) enviar(false);
