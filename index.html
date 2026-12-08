@@ -331,6 +331,89 @@ header.top .wrap{padding-block:10px;gap:10px}
 .campos{display:grid;gap:6px;justify-items:end}.lb{font-size:11px;font-weight:700;color:var(--muted);width:56px;text-align:right}
 .fpassos{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.fpassos li{display:flex;justify-content:space-between;gap:12px}.fpassos b{font-weight:600}.fpassos span{color:var(--muted);text-align:right}
 .dashl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:0 4px}
+
+/* ===== v34: visual "balança e etiqueta" =====
+   Cores: câmara fria (fundo), etiqueta (branco), tinta (texto), caixote (verde), caixa laranja (refeitório), visor LCD da balança.
+   O destaque é o visor do teclado; o resto é quieto: lista branca de ponta a ponta, linhas finas, peso alinhado à direita. */
+:root{
+  --bg:#e7ebe6; --surface:#ffffff; --surface-2:#f2f4f1; --fg:#141814; --muted:#5f675f; --line:#dfe4de;
+  --accent:#177245; --accent-soft:#e3f1e8; --accent-ink:#0f5533; --chip:#e9ece8;
+  --ref:#c2570c; --ref-soft:#fbeadc; --ref-ink:#8f3d05;
+  --lcd:#c5d0b6; --lcd-fg:#17200f; --lcd-dim:#6f7d62; --lcd-borda:#8f9c80;
+  --shadow:none; --on:#ffffff;
+  --d0:#7d4fb8; /* Alho, frutas e legumes: roxo berinjela (o laranja agora é só do refeitório) */
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d100d; --surface:#161a16; --surface-2:#1d221d; --line:#262c26;
+  --accent:#4fbf7d; --accent-soft:#16301f; --accent-ink:#8fe0b0;
+  --ref:#f08a3c; --ref-soft:#3a2312; --ref-ink:#ffb27a;
+  --lcd:#1f2a1a; --lcd-fg:#cfe8a8; --lcd-dim:#7b9363; --lcd-borda:#33422b; --on:#07140c; --d0:#b393e3}}
+:root[data-theme="dark"]{
+  --ref:#f08a3c; --ref-soft:#3a2312; --ref-ink:#ffb27a;
+  --lcd:#1f2a1a; --lcd-fg:#cfe8a8; --lcd-dim:#7b9363; --lcd-borda:#33422b; --on:#07140c; --d0:#b393e3}
+header.top{box-shadow:0 1px 0 var(--line)}
+.scan{box-shadow:none;border-radius:12px}
+.search input{border-radius:12px}
+.chip{border-radius:8px;font-weight:600}
+/* lista: etiqueta de ponta a ponta, sem cartão */
+main .wrap{padding-left:0;padding-right:0}
+main .status,.freq,.lido,.folhaBox,.resumo,.btn.big,.btn.envio,.envst,.empty,.more,.add,.zerar,.secao{margin-left:16px;margin-right:16px}
+main .btn.big,main .btn.envio,main .more,main .add{width:calc(100% - 32px)}
+main{overflow-x:clip}
+ul.list{border-radius:0;box-shadow:none;border-block:1px solid var(--line)}
+li.row+li.row::before{left:16px}
+li.row.c{padding:10px 16px 10px 16px;min-height:56px}
+.pname{font-family:var(--display);font-weight:600;font-size:16.5px;letter-spacing:.005em}
+li.row.c .pname{font-size:16.5px}
+.pmeta{font-size:12.5px}
+.abrir{background:transparent;border:1.5px solid var(--line);color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:21px;font-weight:500}
+li.row.c:active .abrir{border-color:var(--accent);color:var(--accent)}
+/* lançado: barra de cor na borda e o peso grande à direita */
+li.row.c.has{background:var(--surface)}
+li.row.c.has::after{display:block;left:0;top:0;bottom:0;width:4px;border-radius:0;background:var(--accent)}
+li.row.c.has.so-r::after{background:var(--ref)}
+li.row.c.has.ambos::after{background:linear-gradient(var(--accent) 50%,var(--ref) 50%)}
+.vals{gap:2px}
+.val{background:transparent;padding:0;border-radius:0;color:var(--accent-ink);font-family:var(--display);font-size:19px;font-weight:700;line-height:1.05;text-align:right}
+.val small{display:block;font-family:var(--body);font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.1}
+.val.r{background:transparent;color:var(--ref-ink)}
+.lsep{list-style:none;display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 6px;background:var(--bg);font-size:13px;font-weight:700;color:var(--muted)}
+.lsep b{font-family:var(--display);font-size:15px;color:var(--fg)}
+ul.list .lsep:first-child{padding-top:6px}
+li.lsep+li.row::before{display:none}
+.freq button{border-radius:8px}
+.freq div{padding-inline:16px;margin-inline:0}
+/* teclado: o visor da balança */
+.tkTop b{font-size:21px}
+.tkTop small{display:block;margin-top:2px}
+.tkTipo{background:transparent;padding:0;gap:8px}
+.tkTipo button{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:11px 8px;border-radius:12px;font-size:16px}
+.tkTipo button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.tkTipo button.r[aria-pressed="true"]{background:var(--ref);border-color:var(--ref);color:var(--on)}
+.tkTipo small{font-weight:600}
+.tkVis{background:var(--lcd);color:var(--lcd-fg);border-radius:10px;border:2px solid var(--lcd-borda);box-shadow:inset 0 2px 6px rgba(0,0,0,.16);padding:10px 14px 8px;min-height:96px;display:grid;align-content:end}
+.tkExp{font-size:48px;letter-spacing:.01em;color:var(--lcd-fg)}
+.tkExp.vz{color:var(--lcd-dim);opacity:1}
+.tkBase,.tkPh{color:var(--lcd-dim);opacity:1}
+.tkPh{font-size:.55em;font-weight:600}
+.tkTot{color:var(--lcd-dim);font-weight:700;font-variant-numeric:tabular-nums}
+.tkVisTipo{justify-self:start;font-size:12.5px;font-weight:700;color:var(--lcd-dim);margin-bottom:-4px}
+.tkGrade{gap:7px}
+.tkGrade button{background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 0 var(--line);border-radius:12px;font-size:28px;height:58px}
+.tkGrade button:active{transform:translateY(2px);box-shadow:none;background:var(--surface-2)}
+.tkGrade .op{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--accent-ink);display:grid;place-content:center;line-height:1}
+.tkGrade .op small{font-family:var(--body);font-size:11px;font-weight:600}
+.tkGrade .sv{background:var(--accent);border-color:var(--accent);box-shadow:0 2px 0 var(--accent-ink);color:var(--on);font-size:18px}
+.tk[data-tipo="rf"] .tkGrade .sv{background:var(--ref);border-color:var(--ref);box-shadow:0 2px 0 var(--ref-ink)}
+/* refeitório com a cor própria (antes usava a cor da estrutura Alho, frutas e legumes) */
+.rsplit .ra{background:var(--ref-soft)}
+.secao.ra .stit{border-bottom-color:var(--ref)}
+li.row.r.has{background:linear-gradient(90deg,var(--ref-soft),transparent 75%)}
+li.row.r.has::after{background:var(--ref)}
+.resumo,.folhaBox,.empty{border-radius:14px;border:1px solid var(--line)}
+.btn.big{box-shadow:none;border-radius:14px}
+.barraC button{border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.panel{border-radius:20px 20px 0 0}
 </style>
 </head>
 <body>
@@ -397,10 +480,10 @@ header.top .wrap{padding-block:10px;gap:10px}
       <button type="button" id="tkAv" data-tipo="av" aria-pressed="true">Avaria<small id="tkAvJa"></small></button>
       <button type="button" class="r" id="tkRf" data-tipo="rf" aria-pressed="false">Refeitório<small id="tkRfJa"></small></button>
     </div>
-    <div class="tkVis" aria-live="polite"><div class="tkExp" id="tkExp">0</div><div class="tkTot" id="tkTot"></div></div>
+    <div class="tkVis" aria-live="polite"><span class="tkVisTipo" id="tkVisTipo">Avaria</span><div class="tkExp" id="tkExp">0</div><div class="tkTot" id="tkTot"></div></div>
     <div class="tkGrade" id="tkGrade">
       <button type="button" data-t="7">7</button><button type="button" data-t="8">8</button><button type="button" data-t="9">9</button><button type="button" data-t="del" aria-label="Apagar o último número">⌫</button>
-      <button type="button" data-t="4">4</button><button type="button" data-t="5">5</button><button type="button" data-t="6">6</button><button type="button" class="op" data-t="+" aria-label="Somar outra pesagem">+</button>
+      <button type="button" data-t="4">4</button><button type="button" data-t="5">5</button><button type="button" data-t="6">6</button><button type="button" class="op" data-t="+" aria-label="Somar outra pesagem">+<small>pesagem</small></button>
       <button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t=",">,</button>
       <button type="button" class="z" data-t="0">0</button><button type="button" class="sv" id="tkSalvar">Salvar</button>
     </div>
@@ -705,7 +788,9 @@ function esc(t) { return t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 function render() {
   const lista = filtrados();
   const mostra = lista.slice(0, limite);
-  $("lista").innerHTML = mostra.map(p => linha(p, false)).join("");
+  const nLanc = mostra.filter(p => p.k in qtd || p.k in qtdR).length;
+  const sep = (t, n) => `<li class="lsep" role="presentation"><b>${t}</b>${n !== undefined ? `<span>${n}</span>` : ""}</li>`;
+  $("lista").innerHTML = mostra.map((p, i) => (nLanc && !foco && i === 0 ? sep("Lançados hoje", nLanc) : "") + (nLanc && !foco && i === nLanc ? sep($("q").value.trim() ? "Outros resultados" : "Todos os produtos") : "") + linha(p, false)).join("");
   $("lista").hidden = !mostra.length;
   $("mais").hidden = lista.length <= limite;
   $("mais").textContent = `Mostrar mais (${lista.length - limite} restantes)`;
@@ -742,8 +827,9 @@ function campo(p, ref, lanc) {
 // lista de produtos: uma linha por produto (tocar abre o teclado); lançados: só o campo da seção
 function linhaCompacta(p) {
   const u = p.emb.split(" ")[0].toLowerCase(), est = filtro === "todos" ? `<i class="dot d${p.s}" title="${curto[p.s]}"></i>` : "";
-  const vals = [p.k in qtd ? `<span class="val">Avaria ${esc(qtd[p.k])} ${u}</span>` : "", p.k in qtdR ? `<span class="val r">Refeitório ${esc(qtdR[p.k])} ${u}</span>` : ""].join("");
-  return `<li class="row c${vals ? " has" : ""}" data-k="${p.k}" data-abrir="${p.k}" role="button" tabindex="0" aria-label="Lançar ${esc(p.nome)}">
+  const vals = [p.k in qtd ? `<span class="val">${esc(qtd[p.k])} ${u}<small>avaria</small></span>` : "", p.k in qtdR ? `<span class="val r">${esc(qtdR[p.k])} ${u}<small>refeitório</small></span>` : ""].join("");
+  const cor = p.k in qtd && p.k in qtdR ? " ambos" : p.k in qtdR ? " so-r" : "";
+  return `<li class="row c${vals ? " has" + cor : ""}" data-k="${p.k}" data-abrir="${p.k}" role="button" tabindex="0" aria-label="Lançar ${esc(p.nome)}">
       <div><div class="pname">${esc(p.nome)}</div>
       <div class="pmeta">${est}<span>Cód. ${p.cod}</span>${p.meu ? `<span class="tag ${p.cod.length >= 8 ? "prov" : "meu"}">${p.cod.length >= 8 ? "Código EAN" : "Cadastrado"}</span><button class="rm ed" type="button" data-ed="${p.k}">Editar</button><button class="rm" type="button" data-rm="${p.k}">Excluir</button>` : ""}</div></div>
       ${vals ? `<div class="vals">${vals}</div>` : `<span class="abrir" aria-hidden="true">+</span>`}
@@ -988,7 +1074,7 @@ function abrirTeclado(k) {
   tk = { k, tipo, base: (tipo === "rf" ? qtdR : qtd)[k] || "", exp: "" };
   buscaAoAbrir = !foco && !!$("q").value.trim();
   if (document.activeElement === $("q")) $("q").blur();
-  $("tkNome").textContent = p.nome; $("tkCod").textContent = "Cód. " + p.cod + " · " + curto[p.s];
+  $("tkNome").textContent = p.nome; $("tkCod").textContent = `Cód. ${p.cod}, ${curto[p.s].toLowerCase()}`;
   $("tecl").hidden = false; document.body.classList.add("tkAberto"); desenharTeclado(); totais();
   setTimeout(() => $("tkSalvar").focus({ preventScroll: true }), 30);
 }
@@ -996,12 +1082,13 @@ function desenharTeclado() {
   if (!tk) return;
   const p = PRODUTOS.find(x => x.k === tk.k), u = p.emb.split(" ")[0].toLowerCase();
   $("tkAv").setAttribute("aria-pressed", String(tk.tipo === "av")); $("tkRf").setAttribute("aria-pressed", String(tk.tipo === "rf"));
+  $("tecl").dataset.tipo = tk.tipo; $("tkVisTipo").textContent = (tk.tipo === "rf" ? "Refeitório" : "Avaria") + " em " + u;
   $("tkAvJa").textContent = qtd[tk.k] ? `já tem ${qtd[tk.k]} ${u}` : ""; $("tkRfJa").textContent = qtdR[tk.k] ? `já tem ${qtdR[tk.k]} ${u}` : "";
   const e = tk.exp.replace(/\+/g, " + ");
   $("tkExp").innerHTML = (tk.base ? `<span class="tkBase">${esc(tk.base)} +</span> ` : "") + (e ? esc(e) : tk.base ? `<span class="tkPh">peso</span>` : "0");
   $("tkExp").classList.toggle("vz", !e && !tk.base);
   const tot = somar(tk.base) + somar(tk.exp);
-  $("tkTot").textContent = tk.base ? (e ? `= ${fmt(tot)} ${u}` : `já tem ${tk.base} ${u} · digite para somar`) : tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? u : "";
+  $("tkTot").textContent = tk.base ? (e ? `= ${fmt(tot)} ${u}` : `digite o peso para somar`) : tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? u : "";
   $("tkSalvar").textContent = tk.base && !tk.exp ? "Pronto" : tot > 0 ? `Salvar ${fmt(tot)} ${u}` : tk.exp ? "Salvar zero" : "Salvar";
   $("tkApaga").hidden = !(tk.tipo === "av" ? qtd : qtdR)[tk.k] || (typeof filaFolha !== "undefined" && !!filaFolha);
 }
