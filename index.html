@@ -148,6 +148,9 @@ body.tkAberto .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 .tkVis{text-align:right;padding:4px 2px 0;min-height:76px}
 .tkExp{font-family:var(--display);font-weight:700;font-size:40px;line-height:1.1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .tkExp.vz{color:var(--muted);opacity:.5}
+.tkBase{color:var(--muted);font-weight:600}
+.tkPh{color:var(--muted);opacity:.45;font-weight:600}
+.sheet.tk .panel{animation:none}
 .tkTot{color:var(--muted);font-size:14px;font-weight:600;min-height:18px}
 .tkGrade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tkGrade button{border:0;border-radius:14px;background:var(--surface-2);color:var(--fg);font-family:var(--display);font-weight:700;font-size:26px;height:56px;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -669,14 +672,15 @@ function filtrados() {
     if (/^\d$/.test(filtro) && p.s !== +filtro) return false;
     return termos.every(t => p.busca.includes(t));
   });
-  if (!termos.length) return achados;
-  // na busca, o que já foi lançado vem primeiro: lançado hoje, depois os mais lançados de antes,
-  // (antes de tudo, quem tem as palavras começando pelo que foi digitado) ("t kg" acha TOMATE KG); empate fica em ordem alfabética
+  const lanc = p => p.k in qtd || p.k in qtdR;
+  if (!termos.length) return [...achados.filter(lanc), ...achados.filter(p => !lanc(p))]; // lançados hoje no topo da lista
+  // na busca: primeiro o já lançado hoje, depois quem tem as palavras começando pelo digitado,
+  // depois os mais lançados de antes ("t kg" acha TOMATE KG); empate fica em ordem alfabética
   const nota = p => {
     const palavras = p.busca.split(/\s+/);
     let n = 0;
     if (termos.every(t => palavras.some(w => w.startsWith(t)))) n += 1000000; // todas as palavras digitadas começam palavras do nome
-    if (p.k in qtd || p.k in qtdR) n += 100000;
+    if (lanc(p)) n += 10000000; // v32: o já lançado hoje vem antes de tudo (pedido do Lincoln)
     n += Math.min(freq[p.k] || 0, 999) * 100;
     termos.forEach(t => { if (palavras.some(w => w.startsWith(t))) n += 10; });
     if (palavras[0] && palavras[0].startsWith(termos[0])) n += 5;
@@ -824,10 +828,10 @@ let t;
 $("tabProd").addEventListener("click", () => mostrarVista("produtos"));
 $("tabLanc").addEventListener("click", () => mostrarVista("lancados"));
 $("irProdutos").addEventListener("click", () => { mostrarVista("produtos"); $("q").focus(); });
-$("q").addEventListener("focus", () => { if (vista !== "produtos") mostrarVista("produtos"); });
+$("q").addEventListener("focus", () => { if (vista !== "produtos") mostrarVista("produtos"); const q = $("q"); if (q.value) setTimeout(() => { try { q.setSelectionRange(0, q.value.length); } catch (_) {} }, 0); });
 $("q").addEventListener("input", () => { foco = null; clearTimeout(t); t = setTimeout(() => { limite = PAGE; render(); window.scrollTo(0, 0); }, 120); });
 $("q").addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); const v = $("q").value.trim(); if (/^\d{8,14}$/.test(v) && !PRODUTOS.some(p => p.cod === v)) { tratarCodigo(v); return; } const li = document.querySelector("#lista li[data-abrir]"); if (li) abrirTeclado(li.dataset.abrir); }
+  if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); /* o mesmo Enter não pode salvar o teclado que acabou de abrir */ const v = $("q").value.trim(); if (/^\d{8,14}$/.test(v) && !PRODUTOS.some(p => p.cod === v)) { tratarCodigo(v); return; } const li = document.querySelector("#lista li[data-abrir]"); if (li) abrirTeclado(li.dataset.abrir); }
 });
 $("limparBusca").addEventListener("click", () => { foco = null; $("q").value = ""; limite = PAGE; render(); $("q").focus(); });
 $("chips").addEventListener("click", e => {
@@ -966,13 +970,16 @@ $("main").addEventListener("focusout", e => {
 
 // ---- teclado grande: tocar no produto abre; Avaria ou Refeitório; "+" soma pesagens ----
 let tk = null; // { k, tipo: "av"|"rf", exp }
-function abrirTeclado(k, somarAoQueTem) {
+// v32: o teclado abre sempre pronto para somar: o que já foi lançado fica guardado (tk.base) e o número digitado
+// é a pesagem nova. ⌫ com nada digitado traz o valor guardado para corrigir.
+let buscaAoAbrir = false; // o teclado foi aberto a partir de uma busca digitada (ao salvar, a busca volta selecionada)
+function abrirTeclado(k) {
   const p = PRODUTOS.find(x => x.k === k); if (!p) return;
   const tipo = !(k in qtd) && k in qtdR ? "rf" : "av";
-  const ja = (tipo === "rf" ? qtdR : qtd)[k] || "";
-  tk = { k, tipo, exp: ja ? (somarAoQueTem ? ja + "+" : ja) : "" };
+  tk = { k, tipo, base: (tipo === "rf" ? qtdR : qtd)[k] || "", exp: "" };
+  buscaAoAbrir = !foco && !!$("q").value.trim();
+  if (document.activeElement === $("q")) $("q").blur();
   $("tkNome").textContent = p.nome; $("tkCod").textContent = "Cód. " + p.cod + " · " + curto[p.s];
-  if (somarAoQueTem && ja) toast("Já tinha " + ja + " " + p.emb.split(" ")[0].toLowerCase() + ". Digite o novo peso para somar.");
   $("tecl").hidden = false; document.body.classList.add("tkAberto"); desenharTeclado(); totais();
   setTimeout(() => $("tkSalvar").focus({ preventScroll: true }), 30);
 }
@@ -982,14 +989,16 @@ function desenharTeclado() {
   $("tkAv").setAttribute("aria-pressed", String(tk.tipo === "av")); $("tkRf").setAttribute("aria-pressed", String(tk.tipo === "rf"));
   $("tkAvJa").textContent = qtd[tk.k] ? `já tem ${qtd[tk.k]} ${u}` : ""; $("tkRfJa").textContent = qtdR[tk.k] ? `já tem ${qtdR[tk.k]} ${u}` : "";
   const e = tk.exp.replace(/\+/g, " + ");
-  $("tkExp").textContent = e || "0"; $("tkExp").classList.toggle("vz", !e);
-  const tot = somar(tk.exp);
-  $("tkTot").textContent = tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? u : "";
-  $("tkSalvar").textContent = tot > 0 ? `Salvar ${fmt(tot)} ${u}` : tk.exp || (tk.tipo === "av" ? qtd : qtdR)[tk.k] ? "Salvar zero" : "Salvar";
+  $("tkExp").innerHTML = (tk.base ? `<span class="tkBase">${esc(tk.base)} +</span> ` : "") + (e ? esc(e) : tk.base ? `<span class="tkPh">peso</span>` : "0");
+  $("tkExp").classList.toggle("vz", !e && !tk.base);
+  const tot = somar(tk.base) + somar(tk.exp);
+  $("tkTot").textContent = tk.base ? (e ? `= ${fmt(tot)} ${u}` : `já tem ${tk.base} ${u} · digite para somar`) : tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? u : "";
+  $("tkSalvar").textContent = tk.base && !tk.exp ? "Pronto" : tot > 0 ? `Salvar ${fmt(tot)} ${u}` : tk.exp ? "Salvar zero" : "Salvar";
   $("tkApaga").hidden = !(tk.tipo === "av" ? qtd : qtdR)[tk.k];
 }
 function teclar(t) {
   if (!tk) return;
+  if (t === "del" && !tk.exp && tk.base) { tk.exp = tk.base; tk.base = ""; } // corrigir o que já tinha
   let e = tk.exp;
   if (t === "del") e = e.slice(0, -1);
   else if (t === "+") { if (e && !/[+,]$/.test(e)) e += "+"; }
@@ -1000,14 +1009,22 @@ function teclar(t) {
 function fecharTeclado() { $("tecl").hidden = true; document.body.classList.remove("tkAberto"); tk = null; totais(); }
 function salvarTeclado(apagar) {
   if (!tk) return;
-  const loja = tk.tipo === "rf" ? qtdR : qtd, tot = apagar ? 0 : somar(tk.exp), p = PRODUTOS.find(x => x.k === tk.k);
-  const antes = loja[tk.k];
+  const loja = tk.tipo === "rf" ? qtdR : qtd, p = PRODUTOS.find(x => x.k === tk.k);
+  const nome = tk.tipo === "rf" ? "Refeitório" : "Avaria", voltarBusca = buscaAoAbrir;
+  if (!apagar && tk.base && !tk.exp) { fecharTeclado(); voltarParaBusca(voltarBusca); return; } // "Pronto": nada novo
+  const tot = apagar ? 0 : somar(tk.base) + somar(tk.exp), antes = loja[tk.k];
   if (tot > 0) { loja[tk.k] = fmt(tot); contarFreq(tk.k); } else delete loja[tk.k];
   salvar(); salvarR();
-  const nome = tk.tipo === "rf" ? "Refeitório" : "Avaria";
-  fecharTeclado(); render();
-  toast(tot > 0 ? `${nome}: ${p.nome} ${fmt(tot)} ${p.emb.split(" ")[0].toLowerCase()}` : antes ? `${nome} de ${p.nome} tirada` : "Nada lançado");
+  fecharTeclado();
   if (foco) { foco = null; lidoAtual = null; }
+  render();
+  toast(tot > 0 ? `${nome}: ${p.nome} ${fmt(tot)} ${p.emb.split(" ")[0].toLowerCase()}` : antes ? `${nome} de ${p.nome} tirada` : "Nada lançado");
+  voltarParaBusca(voltarBusca);
+}
+// depois de salvar, a busca fica selecionada: é só digitar o próximo produto (ou tocar no mesmo de novo, que está no topo)
+function voltarParaBusca(sim) {
+  if (!sim || !$("q").value.trim()) return;
+  const q = $("q"); q.focus({ preventScroll: true }); try { q.setSelectionRange(0, q.value.length); } catch (_) {}
 }
 $("tkGrade").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) teclar(b.dataset.t); });
 $("tkSalvar").addEventListener("click", () => salvarTeclado(false));
@@ -1015,7 +1032,7 @@ $("tkApaga").addEventListener("click", () => salvarTeclado(true));
 $("tkFechar").addEventListener("click", fecharTeclado);
 $("tecl").addEventListener("click", e => { if (e.target.id === "tecl") fecharTeclado(); });
 [$("tkAv"), $("tkRf")].forEach(b => b.addEventListener("click", () => {
-  if (!tk) return; tk.tipo = b.dataset.tipo; tk.exp = (tk.tipo === "rf" ? qtdR : qtd)[tk.k] || ""; desenharTeclado();
+  if (!tk) return; tk.tipo = b.dataset.tipo; tk.base = (tk.tipo === "rf" ? qtdR : qtd)[tk.k] || ""; desenharTeclado(); // o número já digitado vai junto para o outro tipo
 }));
 document.addEventListener("keydown", e => {
   if ($("tecl").hidden) return;
@@ -1536,7 +1553,7 @@ function mostrarProduto(k, cod, semSoma) {
   foco = k; lidoAtual = cod; filtro = "todos"; limite = PAGE;
   $("q").value = p.nome; chips(); render(); window.scrollTo(0, 0);
   const li = document.querySelector("#lista li"); if (li) li.classList.add("flash");
-  setTimeout(() => abrirTeclado(k, !semSoma), 60);
+  setTimeout(() => abrirTeclado(k), 60);
 }
 function tratarCodigo(cod) {
   cod = String(cod).replace(/\D/g, "");
