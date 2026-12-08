@@ -151,6 +151,11 @@ body.tkAberto .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 .tkBase{color:var(--muted);font-weight:600}
 .tkPh{color:var(--muted);opacity:.45;font-weight:600}
 .sheet.tk .panel{animation:none}
+.tkFolha{display:grid;gap:4px}
+.tkFolha img{width:100%;max-height:120px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.tkFilaL{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.folhaBox{background:var(--surface);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--shadow);display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+.folhaBox b{color:var(--fg);font-size:15px}
 .tkTot{color:var(--muted);font-size:14px;font-weight:600;min-height:18px}
 .tkGrade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tkGrade button{border:0;border-radius:14px;background:var(--surface-2);color:var(--fg);font-family:var(--display);font-weight:700;font-size:26px;height:56px;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -365,6 +370,9 @@ header.top .wrap{padding-block:10px;gap:10px}
     <button class="btn primary big" id="abrirPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Concluir e enviar</button>
     <button class="btn envio" id="abrirEnvio" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span id="abrirEnvioTxt">Enviar aproveitamento para a planilha</span></button>
     <div class="envst" id="envst" hidden></div>
+    <div class="folhaBox"><b>Folha de papel</b><span>Imprima a folha com os produtos mais lançados; depois de preenchida à caneta, tire a foto e o celular mostra cada número para você só digitar.</span>
+      <div class="actions"><button class="btn ghost" id="imprimirFolha" type="button">Imprimir folha</button><label class="btn primary" for="lerFolhaFoto" style="text-align:center">Ler folha (foto)</label></div>
+      <input type="file" id="lerFolhaFoto" class="vh" accept="image/*" multiple></div>
     <div id="grupos"></div>
     <div class="empty" id="vazioL" hidden><b>Nada lançado ainda</b>Busque o produto ou leia o código de barras e digite a quantidade. Os itens aparecem aqui, separados por estrutura.<br><button class="btn primary" id="irProdutos" type="button">Ir para os produtos</button></div>
     <div class="zerar" id="zonaZerar">
@@ -384,6 +392,7 @@ header.top .wrap{padding-block:10px;gap:10px}
 <div class="sheet tk" id="tecl" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="tkNome">
     <div class="tkTop"><div><b id="tkNome"></b><small id="tkCod"></small></div><button class="tkX" type="button" id="tkFechar" aria-label="Fechar sem salvar">×</button></div>
+    <div class="tkFolha" id="tkFolha" hidden><img id="tkImg" alt="Recorte da caixa escrita na folha"><div class="tkFilaL"><small id="tkFila"></small><button type="button" class="lnk" id="tkPular">Pular esta</button></div></div>
     <div class="tkTipo" role="group" aria-label="Tipo do lançamento">
       <button type="button" id="tkAv" data-tipo="av" aria-pressed="true">Avaria<small id="tkAvJa"></small></button>
       <button type="button" class="r" id="tkRf" data-tipo="rf" aria-pressed="false">Refeitório<small id="tkRfJa"></small></button>
@@ -994,7 +1003,7 @@ function desenharTeclado() {
   const tot = somar(tk.base) + somar(tk.exp);
   $("tkTot").textContent = tk.base ? (e ? `= ${fmt(tot)} ${u}` : `já tem ${tk.base} ${u} · digite para somar`) : tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? u : "";
   $("tkSalvar").textContent = tk.base && !tk.exp ? "Pronto" : tot > 0 ? `Salvar ${fmt(tot)} ${u}` : tk.exp ? "Salvar zero" : "Salvar";
-  $("tkApaga").hidden = !(tk.tipo === "av" ? qtd : qtdR)[tk.k];
+  $("tkApaga").hidden = !(tk.tipo === "av" ? qtd : qtdR)[tk.k] || (typeof filaFolha !== "undefined" && !!filaFolha);
 }
 function teclar(t) {
   if (!tk) return;
@@ -1011,7 +1020,8 @@ function salvarTeclado(apagar) {
   if (!tk) return;
   const loja = tk.tipo === "rf" ? qtdR : qtd, p = PRODUTOS.find(x => x.k === tk.k);
   const nome = tk.tipo === "rf" ? "Refeitório" : "Avaria", voltarBusca = buscaAoAbrir;
-  if (!apagar && tk.base && !tk.exp) { fecharTeclado(); voltarParaBusca(voltarBusca); return; } // "Pronto": nada novo
+  const naFolha = typeof filaFolha !== "undefined" && filaFolha; // conferindo uma folha lida: vai para a próxima caixa
+  if (!apagar && tk.base && !tk.exp) { fecharTeclado(); if (naFolha) folhaSeguinte(false); else voltarParaBusca(voltarBusca); return; } // "Pronto": nada novo
   const tot = apagar ? 0 : somar(tk.base) + somar(tk.exp), antes = loja[tk.k];
   if (tot > 0) { loja[tk.k] = fmt(tot); contarFreq(tk.k); } else delete loja[tk.k];
   salvar(); salvarR();
@@ -1019,6 +1029,7 @@ function salvarTeclado(apagar) {
   if (foco) { foco = null; lidoAtual = null; }
   render();
   toast(tot > 0 ? `${nome}: ${p.nome} ${fmt(tot)} ${p.emb.split(" ")[0].toLowerCase()}` : antes ? `${nome} de ${p.nome} tirada` : "Nada lançado");
+  if (naFolha) { folhaSeguinte(tot > 0 && tot !== somar(antes)); return; }
   voltarParaBusca(voltarBusca);
 }
 // depois de salvar, a busca fica selecionada: é só digitar o próximo produto (ou tocar no mesmo de novo, que está no topo)
@@ -1029,8 +1040,9 @@ function voltarParaBusca(sim) {
 $("tkGrade").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) teclar(b.dataset.t); });
 $("tkSalvar").addEventListener("click", () => salvarTeclado(false));
 $("tkApaga").addEventListener("click", () => salvarTeclado(true));
-$("tkFechar").addEventListener("click", fecharTeclado);
-$("tecl").addEventListener("click", e => { if (e.target.id === "tecl") fecharTeclado(); });
+function cancelarTeclado() { fecharTeclado(); if (typeof filaFolha !== "undefined" && filaFolha) folhaFim(true); }
+$("tkFechar").addEventListener("click", cancelarTeclado);
+$("tecl").addEventListener("click", e => { if (e.target.id === "tecl") cancelarTeclado(); });
 [$("tkAv"), $("tkRf")].forEach(b => b.addEventListener("click", () => {
   if (!tk) return; tk.tipo = b.dataset.tipo; tk.base = (tk.tipo === "rf" ? qtdR : qtd)[tk.k] || ""; desenharTeclado(); // o número já digitado vai junto para o outro tipo
 }));
@@ -1041,7 +1053,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "+") teclar("+");
   else if (e.key === "Backspace") teclar("del");
   else if (e.key === "Enter") salvarTeclado(false);
-  else if (e.key === "Escape") fecharTeclado();
+  else if (e.key === "Escape") cancelarTeclado();
   else return;
   e.preventDefault();
 });
@@ -1950,6 +1962,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { da
 renderDash(); dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta();
 
 chips(); render(); if (!verRecibo()) verRecebido();
+</script>
+<script src="folha.js"></script>
+<script>
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>

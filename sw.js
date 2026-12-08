@@ -1,8 +1,8 @@
 // Guarda o app no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo.
-const VERSAO = "quebra-flv-v32";
+const VERSAO = "quebra-flv-v33";
 const ARQUIVOS = [
-  "./", "index.html", "manifest.webmanifest",
+  "./", "index.html", "folha.js", "manifest.webmanifest",
   "vendor/jspdf.umd.min.js", "vendor/jspdf.plugin.autotable.min.js", "vendor/zbar-wasm.js", "vendor/zxing.min.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"
 ];
