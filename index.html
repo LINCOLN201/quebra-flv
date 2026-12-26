@@ -657,12 +657,16 @@ li.row.r.has::after{background:var(--ref)}
 <div class="sheet" id="dashCfg" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dashTitle">
     <h2 id="dashTitle">Ligar ao Painel</h2>
-    <p>Digite o código que o líder passou. É feito uma vez só neste celular. Depois, as avarias vão ao site quando tocar em Concluir e enviar.</p>
-    <label class="field"><span>Código</span><input id="dashInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
-    <div class="msg err" id="dashMsg" hidden></div>
-    <div class="actions">
-      <button class="btn ghost" id="dashVoltar" type="button">Voltar</button>
-      <button class="btn primary" id="dashSalvar" type="button">Salvar</button>
+    <div class="msg" id="pedMsg"></div>
+    <div class="actions" id="pedAcoes">
+      <button class="btn ghost" id="dashVoltar" type="button">Fechar</button>
+      <button class="btn primary" id="pedPedir" type="button">Pedir acesso</button>
+    </div>
+    <button class="lnk" type="button" id="dashTenho">Tenho um código</button>
+    <div id="dashManual" hidden>
+      <label class="field"><span>Código</span><input id="dashInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+      <div class="msg err" id="dashMsg" hidden></div>
+      <div class="actions"><button class="btn primary" id="dashSalvar" type="button">Salvar código</button></div>
     </div>
   </div>
 </div>
@@ -1976,7 +1980,7 @@ async function dashDespachar() {
   try {
     for (const [lote, p] of Object.entries(dashPend())) {
       const r = await fetch(URL_DASH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo, ...p }) });
-      if (r.status === 401) { lsPor(KEY_DASH_RUIM, "1"); break; }
+      if (r.status === 401) { lsPor(KEY_DASH_RUIM, "1"); setTimeout(pedPedir, 0); break; }
       lsTira(KEY_DASH_RUIM);
       if (r.status >= 500) break; // o servidor falhou: fica guardado para tentar depois
       const pend = dashPend(); delete pend[lote]; lsPor(KEY_DASH_PEND, JSON.stringify(pend)); // 200 gravou; 4xx (ex.: dia antigo) nunca vai passar
@@ -1988,23 +1992,98 @@ async function dashDespachar() {
 }
 function renderDash() {
   const lig = !!dashCodigo(), ruim = !!lsLer(KEY_DASH_RUIM), n = Object.keys(dashPend()).length, ok = lsLer(KEY_DASH_OK);
-  $("dashSt").textContent = !lig ? "Painel: não ligado" : ruim ? "Painel: código recusado" : n ? "Painel: aguardando internet" : ok ? `Painel: ✓ enviado às ${ok}` : "Painel: ligado";
-  $("dashLigar").textContent = !lig || ruim ? "Ligar com código" : "Trocar código";
+  const esp = !!lsLer(KEY_PED) && (!lig || ruim);
+  $("dashSt").textContent = esp ? "Painel: aguardando o Lincoln liberar" : !lig ? "Painel: não ligado" : ruim ? "Painel: código recusado" : n ? "Painel: aguardando internet" : ok ? `Painel: ✓ enviado às ${ok}` : "Painel: ligado";
+  $("dashLigar").textContent = esp ? "Ver pedido" : !lig || ruim ? "Ligar ao Painel" : "Trocar código";
   const st = $("stTopo");
   if (st) {
-    st.hidden = !lig && !chaves().length;
-    st.textContent = !lig ? "Celular não ligado" : ruim ? "Código recusado" : n ? "Aguardando internet" : ok ? `Enviado ${ok}` : "Ligado";
-    st.className = "stp" + (!lig || ruim ? " off" : n ? " pend" : "");
+    st.hidden = !lig && !esp && !chaves().length;
+    st.textContent = esp ? "Aguardando liberação" : !lig ? "Celular não ligado" : ruim ? "Código recusado" : n ? "Aguardando internet" : ok ? `Enviado ${ok}` : "Ligado";
+    st.className = "stp" + (esp ? " pend" : !lig || ruim ? " off" : n ? " pend" : "");
   }
 }
-function dashAbrir() { $("dashInput").value = ""; $("dashMsg").hidden = true; $("dashCfg").hidden = false; }
+// Pedido de acesso (26/12/2026): o celular cria o próprio código e manda só o hash; o Lincoln confirma em Segurança
+// e o celular liga sozinho. Pede sozinho ao abrir sem código (ou com o código vencido/recusado).
+const KEY_PED = "quebra-flv-dash-pedido";
+let pedTimer = null, pedOcupado = false, pedAviso = "";
+function pedLer() { try { return JSON.parse(lsLer(KEY_PED) || "null"); } catch (e) { return null; } }
+function pedPrecisa() { return !dashCodigo() || !!lsLer(KEY_DASH_RUIM); }
+function novoCodigo() {
+  const L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b, x => L[x % L.length]).join("");
+}
+async function hashDe(t) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
+}
+async function modeloCelular() {
+  try {
+    const d = navigator.userAgentData;
+    if (d && d.getHighEntropyValues) { const v = await d.getHighEntropyValues(["model", "platform"]); if (v.model) return v.model; }
+  } catch (e) {}
+  const ua = navigator.userAgent || "";
+  if (/iPhone/.test(ua)) return "iPhone";
+  if (/iPad/.test(ua)) return "iPad";
+  const m = ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);
+  if (m && m[1] && m[1] !== "K") return m[1].trim();
+  return /Android/.test(ua) ? "Celular Android" : "Computador";
+}
+async function pedPost(corpo) {
+  const r = await fetch(URL_DASH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  return r.json().catch(() => ({}));
+}
+async function pedPedir() {
+  if (pedOcupado || !pedPrecisa()) return;
+  pedOcupado = true;
+  try {
+    let p = pedLer();
+    if (!p) { const codigo = novoCodigo(); p = { codigo, hash: await hashDe(codigo), em: Date.now() }; lsPor(KEY_PED, JSON.stringify(p)); }
+    const r = await pedPost({ acao: "pedir", hash: p.hash, modelo: await modeloCelular() });
+    pedAviso = r.ok ? "" : (r.erro || "Não consegui pedir agora");
+    if (!r.ok) lsTira(KEY_PED);
+    pedResultado(r.situacao);
+  } catch (e) { pedAviso = "Sem internet: o pedido vai quando a internet voltar."; }
+  pedOcupado = false;
+  pedRender();
+}
+async function pedChecar() {
+  const p = pedLer();
+  if (p && !pedPrecisa()) { lsTira(KEY_PED); clearInterval(pedTimer); pedTimer = null; return; } // já ligado por outro caminho
+  if (!p || pedOcupado || document.hidden) return;
+  try { const r = await pedPost({ acao: "situacao", hash: p.hash }); pedResultado(r.situacao); } catch (e) {}
+  pedRender();
+}
+function pedResultado(sit) {
+  const p = pedLer();
+  if (!p) return;
+  if (sit === "aprovado") {
+    lsPor(KEY_DASH, p.codigo); lsTira(KEY_DASH_RUIM); lsTira(KEY_PED); pedAviso = "";
+    toast("Celular liberado: já está ligado ao Painel");
+    $("dashCfg").hidden = true;
+    dashDespachar(); pdfDespachar(); nuvemAgora();
+  } else if (sit === "recusado") { lsTira(KEY_PED); pedAviso = "O Lincoln recusou o pedido deste celular."; }
+  else if (sit === "nenhum") { lsTira(KEY_PED); pedAviso = "O pedido venceu (1 dia). Toque em Pedir acesso de novo."; }
+}
+function pedRender() {
+  const p = pedLer(), precisa = pedPrecisa();
+  $("pedMsg").textContent = !precisa ? "Este celular já está ligado ao Painel." : p ? "Pedido enviado ao Lincoln. Assim que ele confirmar no Painel, este celular liga sozinho (não precisa digitar nada)." : (pedAviso || "Toque em Pedir acesso. O Lincoln confirma no Painel e este celular liga sozinho.");
+  $("pedMsg").className = "msg" + (precisa && !p && pedAviso ? " err" : "");
+  $("pedPedir").hidden = !precisa || !!p;
+  clearInterval(pedTimer); pedTimer = null;
+  if (p && precisa) pedTimer = setInterval(pedChecar, 10000);
+  renderDash();
+}
+function dashAbrir() { $("dashInput").value = ""; $("dashMsg").hidden = true; $("dashManual").hidden = true; $("dashTenho").hidden = false; pedRender(); $("dashCfg").hidden = false; }
 $("dashLigar").addEventListener("click", dashAbrir);
 $("dashVoltar").addEventListener("click", () => $("dashCfg").hidden = true);
+$("pedPedir").addEventListener("click", () => { lsTira(KEY_PED); pedPedir(); });
+$("dashTenho").addEventListener("click", () => { $("dashManual").hidden = false; $("dashTenho").hidden = true; $("dashInput").focus(); });
 $("dashCfg").addEventListener("click", e => { if (e.target.id === "dashCfg") $("dashCfg").hidden = true; });
 $("dashSalvar").addEventListener("click", () => {
   const c = $("dashInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (c.length !== 16) { $("dashMsg").textContent = "O código tem 16 letras e números."; $("dashMsg").hidden = false; return; }
-  lsPor(KEY_DASH, c); lsTira(KEY_DASH_RUIM); $("dashCfg").hidden = true; toast("Celular ligado ao Painel"); dashDespachar();
+  lsPor(KEY_DASH, c); lsTira(KEY_DASH_RUIM); lsTira(KEY_PED); $("dashCfg").hidden = true; toast("Celular ligado ao Painel"); dashDespachar(); pedRender();
 });
 // Concluir: avarias e refeitório vão ao sistema, os PDFs vão ao e-mail da AC2 (sem código: aproveitamento para o líder ou a planilha)
 const KEY_PDF_PEND = "quebra-flv-pdf-pend";
@@ -2031,7 +2110,7 @@ async function pdfDespachar() {
   try {
     for (const [k, p] of Object.entries(pdfPend())) {
       const r = await fetch(URL_DASH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo, ...p }) });
-      if (r.status === 401) { lsPor(KEY_DASH_RUIM, "1"); break; }
+      if (r.status === 401) { lsPor(KEY_DASH_RUIM, "1"); setTimeout(pedPedir, 0); break; }
       if (r.status >= 500 || r.status === 429) break;
       const pend = pdfPend(); delete pend[k]; lsPor(KEY_PDF_PEND, JSON.stringify(pend));
     }
@@ -2102,11 +2181,12 @@ function concluir() {
   if (temNovo && urlPlanilha()) enviar(false);
   else if (temNovo) mandarLider(false);
   else if (!cod && reabrirZap()) return;
-  else msg(cod ? `Avarias enviadas ao site e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail.` : "Ligue este celular com o código (botão abaixo) para enviar avarias e PDFs.", !cod);
+  else msg(cod ? `Avarias enviadas ao site e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail.` : "Ligue este celular ao Painel (botão abaixo): o Lincoln confirma e ele liga sozinho.", !cod);
 }
-window.addEventListener("online", () => { dashDespachar(); pdfDespachar(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden && tNuvem) nuvemAgora(); if (!document.hidden) { dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta(); } });
-renderDash(); dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta();
+function pedInicio() { if (!pedPrecisa()) return; if (pedLer()) pedChecar(); else pedPedir(); pedRender(); }
+window.addEventListener("online", () => { dashDespachar(); pdfDespachar(); pedInicio(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && tNuvem) nuvemAgora(); if (!document.hidden) { dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta(); pedInicio(); } });
+renderDash(); dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta(); pedInicio();
 
 chips(); render(); if (!verRecibo()) verRecebido();
 </script>
