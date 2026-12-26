@@ -205,7 +205,7 @@ body.tkAberto .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 
 /* barra de abas */
 nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);box-shadow:0 -1px 0 var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabbar .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:8px}
+nav.tabbar .wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-block:8px}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;padding:4px 0 2px;cursor:pointer}
 .tab .ic{display:flex;align-items:center;justify-content:center;width:60px;height:32px;border-radius:999px;transition:background .15s}
 .tab svg{width:22px;height:22px}
@@ -414,6 +414,45 @@ li.row.r.has::after{background:var(--ref)}
 .btn.big{box-shadow:none;border-radius:14px}
 .barraC button{border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
 .panel{border-radius:20px 20px 0 0}
+/* lançar direto na linha (26/12/2026) */
+li.row.c.ed{background:var(--surface-2)}
+li.row.c.ed::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+li.lnEd{--cor:var(--accent);position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:2px 14px 14px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);overflow:hidden}
+li.lnEd[data-tipo="rf"]{--cor:var(--d0)}
+li.lnEd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cor)}
+li.row.c.ed:has(+ li.lnEd[data-tipo="rf"])::before{background:var(--d0)}
+.lnTipo{display:flex;gap:6px}
+.lnTipo button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
+.lnTipo button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.lnTipo button.r[aria-pressed="true"]{background:var(--d0);border-color:var(--d0);color:#fff}
+.lnCampo{display:flex;align-items:baseline;gap:8px;background:var(--surface);border:2px solid var(--cor);border-radius:14px;padding:6px 14px;cursor:text}
+.lnBase{font-family:var(--display);font-weight:600;font-size:24px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lnCampo input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--fg);font-family:var(--display);font-weight:700;font-size:34px;line-height:1.15;text-align:right;font-variant-numeric:tabular-nums;padding:0}
+.lnCampo input::placeholder{color:var(--line)}
+.lnU{font-weight:700;font-size:15px;color:var(--muted)}
+.lnPe{display:flex;align-items:center;gap:12px;min-height:34px}
+.lnTot{flex:1;font-size:13.5px;font-weight:600;color:var(--muted)}
+.lnOk{border:0;background:var(--cor);color:var(--accent-fg);font:inherit;font-size:15px;font-weight:700;padding:8px 18px;border-radius:12px;cursor:pointer}
+li.lnEd[data-tipo="rf"] .lnOk{color:#fff}
+.lnTipo button:focus-visible,.lnOk:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
+.lnAuto{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--cor);transform-origin:left;transform:scaleX(0);opacity:0}
+.lnAuto.corre{opacity:1;animation:lnEnche 1.5s linear forwards}
+@keyframes lnEnche{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.lnAuto.corre{animation:none;transform:scaleX(1);opacity:.35}}
+.lojaTopo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 16px 4px}
+.lojaTopo b{display:block;font-family:var(--display);font-size:21px}
+.lojaTopo small{color:var(--muted);font-size:13px}
+.lojaCel{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);margin:12px 16px 0;padding:12px 14px 4px;border-left:4px solid var(--line)}
+.lojaCel.meu{border-left-color:var(--accent)}
+.lojaCel h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0;font-family:var(--display);font-size:18px}
+.lojaCel h3 em{font-style:normal;font-family:var(--body);font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:2px 8px;border-radius:999px;margin-left:6px}
+.lojaCel h3 small{font-family:var(--body);font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.lojaRes{margin:4px 0 6px;font-size:13.5px;color:var(--muted)}
+.lojaCel ul{list-style:none;margin:0;padding:0}
+.lojaCel li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.lojaCel li small{display:block;font-size:12px;color:var(--muted)}
+.lojaCel li b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.lojaCel li b.r{color:var(--d0)}
 </style>
 </head>
 <body>
@@ -448,6 +487,10 @@ li.row.r.has::after{background:var(--ref)}
     <button class="add" id="abrirNovo" type="button"><span>+</span> Cadastrar produto que não está na lista</button>
   </div></section>
 
+  <section id="viewLoja" hidden><div class="wrap">
+    <div class="lojaTopo"><div><b>Hoje em todos os celulares</b><small id="lojaSt">carregando…</small></div><button class="btn ghost" id="lojaAtualizar" type="button">Atualizar</button></div>
+    <div id="lojaLista"></div>
+  </div></section>
   <section id="viewLanc" hidden><div class="wrap">
     <div class="resumo" id="resumo"></div>
     <button class="btn primary big" id="abrirPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Concluir e enviar</button>
@@ -515,6 +558,7 @@ li.row.r.has::after{background:var(--ref)}
 <nav class="tabbar" aria-label="Seções"><div class="wrap">
   <button class="tab" id="tabProd" type="button" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Produtos</button>
   <button class="tab" id="tabLanc" type="button" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 5h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2"/><path d="m9 13 2 2 4-4"/></svg></span>Lançados<b class="badge zero" id="badge">0</b></button>
+  <button class="tab" id="tabLoja" type="button" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="12" rx="1.5"/><rect x="14" y="8" width="7" height="12" rx="1.5"/></svg></span>Todos</button>
 </div></nav>
 
 <div class="sheet" id="sheet" hidden>
@@ -923,25 +967,28 @@ function renderLanc() {
 }
 function mostrarVista(v) {
   vista = v;
-  $("viewProd").hidden = v !== "produtos"; $("viewLanc").hidden = v !== "lancados";
+  if (tk && tk.linha) terminarLinha(false);
+  $("viewProd").hidden = v !== "produtos"; $("viewLanc").hidden = v !== "lancados"; $("viewLoja").hidden = v !== "loja";
   $("chips").hidden = v !== "produtos";
-  $("tabProd").setAttribute("aria-pressed", String(v === "produtos")); $("tabLanc").setAttribute("aria-pressed", String(v === "lancados"));
-  if (v === "lancados") renderLanc(); else render();
+  $("tabProd").setAttribute("aria-pressed", String(v === "produtos")); $("tabLanc").setAttribute("aria-pressed", String(v === "lancados")); $("tabLoja").setAttribute("aria-pressed", String(v === "loja"));
+  if (v === "loja") { lojaVer(); render(); } else if (v === "lancados") renderLanc(); else render();
   window.scrollTo(0, 0);
 }
 function totais() {
   const n = chaves().length;
   $("badge").textContent = n; $("badge").classList.toggle("zero", !n);
-  const barra = vista === "produtos" && n > 0 && $("tecl").hidden;
+  const barra = vista === "produtos" && n > 0 && $("tecl").hidden && !(tk && tk.linha);
   $("barraC").hidden = !barra; $("main").classList.toggle("comBarra", barra); document.body.classList.toggle("comBarra", barra);
   try { renderDash(); } catch (e) { /* no começo da página o código do Painel ainda não carregou */ }
   $("concluirLista").textContent = `${n} ${n === 1 ? "lançado" : "lançados"} · Concluir e enviar`;
+  try { renderZerar(); } catch (e) {}
   if (vista === "lancados") renderResumo();
 }
 
 let t;
 $("tabProd").addEventListener("click", () => mostrarVista("produtos"));
 $("tabLanc").addEventListener("click", () => mostrarVista("lancados"));
+$("tabLoja").addEventListener("click", () => mostrarVista("loja"));
 $("irProdutos").addEventListener("click", () => { mostrarVista("produtos"); $("q").focus(); });
 $("q").addEventListener("focus", () => { if (vista !== "produtos") mostrarVista("produtos"); const q = $("q"); if (q.value) setTimeout(() => { try { q.setSelectionRange(0, q.value.length); } catch (_) {} }, 0); });
 $("q").addEventListener("input", () => { foco = null; clearTimeout(t); t = setTimeout(() => { limite = PAGE; render(); window.scrollTo(0, 0); }, 120); });
@@ -1091,7 +1138,91 @@ let tk = null; // { k, tipo: "av"|"rf", base, exp, orig: {av, rf}, mudou }
 // "Pronto", tocar fora ou tocar em outro produto da lista fecham com o valor guardado.
 let buscaAoAbrir = false; // o teclado foi aberto a partir de uma busca digitada (ao fechar no Pronto, a busca volta selecionada)
 const lojaDe = t => t === "rf" ? qtdR : qtd;
+// Lançar direto na linha (26/12/2026, Lincoln não gostou da janela do teclado e escolheu "direto na linha"):
+// tocar no produto abre o campo na própria linha, com o teclado de números do celular. Digitou, gravou;
+// parou de digitar, aparece o "+" para somar outro peso. A janela do teclado ficou só para a leitura da folha.
 function abrirTeclado(k) {
+  if (typeof filaFolha !== "undefined" && filaFolha) return abrirTecladoFolha(k);
+  abrirLinha(k);
+}
+function abrirLinha(k) {
+  const p = PRODUTOS.find(x => x.k === k); if (!p) return;
+  if (tk && tk.linha) { if (tk.k === k) { $("lnIn").focus(); return; } terminarLinha(false); }
+  if (vista !== "produtos") mostrarVista("produtos");
+  let li = document.querySelector(`#lista li.row[data-k="${CSS.escape(k)}"]`);
+  if (!li) { foco = k; lidoAtual = null; filtro = "todos"; limite = PAGE; chips(); render(); li = document.querySelector(`#lista li.row[data-k="${CSS.escape(k)}"]`); }
+  if (!li) return;
+  const tipo = !(k in qtd) && k in qtdR ? "rf" : "av";
+  tk = { k, tipo, base: lojaDe(tipo)[k] || "", exp: "", orig: { av: qtd[k], rf: qtdR[k] }, mudou: false, linha: true };
+  buscaAoAbrir = !foco && !!$("q").value.trim();
+  const u = p.emb.split(" ")[0].toLowerCase();
+  li.classList.add("ed");
+  li.insertAdjacentHTML("afterend", `<li class="lnEd" id="lnEd">
+    <div class="lnTipo" role="group" aria-label="Tipo do lançamento"><button type="button" data-tp="av">Avaria</button><button type="button" data-tp="rf" class="r">Refeitório</button></div>
+    <label class="lnCampo"><span class="lnBase" id="lnBase"></span><input id="lnIn" size="1" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Quantidade de ${esc(p.nome)}"><span class="lnU">${u}</span></label>
+    <div class="lnPe"><small class="lnTot" id="lnTot" aria-live="polite"></small><button type="button" class="lnk" id="lnTira" hidden>Tirar</button><button type="button" class="lnOk" id="lnOk">Pronto</button></div>
+    <i class="lnAuto" id="tkAuto" aria-hidden="true"></i></li>`);
+  desenharLinha();
+  const inp = $("lnIn");
+  inp.addEventListener("input", () => {
+    let v = inp.value.replace(/\s/g, "").replace(/\./g, ",").replace(/[^\d,+]/g, "").replace(/\++/g, "+").replace(/^\+/, "").replace(/,+/g, ",");
+    v = v.split("+").map(x => { const i = x.indexOf(","); return i < 0 ? x : x.slice(0, i + 1) + x.slice(i + 1).replace(/,/g, ""); }).join("+");
+    tk.exp = v; gravarTeclado(); desenharLinha(); agendarMais();
+  });
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Backspace" && /\+\s*$/.test(inp.value) && inp.selectionStart === inp.value.length) { e.preventDefault(); pararMais(); tk.exp = tk.exp.replace(/\+$/, ""); desenharLinha(); }
+    else if (e.key === "Backspace" && !inp.value && tk.base) { e.preventDefault(); pararMais(); tk.exp = tk.base; tk.base = ""; gravarTeclado(); desenharLinha(); }
+    else if (e.key === "Enter") { e.preventDefault(); terminarLinha(true); }
+    else if (e.key === "Escape") { e.preventDefault(); terminarLinha(false); }
+  });
+  inp.addEventListener("blur", () => { const t0 = tk; setTimeout(() => { if (tk === t0 && tk && !$("lnEd")?.contains(document.activeElement)) terminarLinha(false); }, 180); });
+  const ed = $("lnEd");
+  ed.addEventListener("pointerdown", e => { if (e.target.closest("button")) e.preventDefault(); }); // o campo não perde o foco
+  ed.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !tk) return;
+    if (b.dataset.tp && b.dataset.tp !== tk.tipo) {
+      const velho = tk.tipo; pararMais(); // o número digitado vai junto para o outro tipo; o de antes volta ao que era
+      if (tk.mudou) { if (tk.orig[velho]) lojaDe(velho)[tk.k] = tk.orig[velho]; else delete lojaDe(velho)[tk.k]; salvar(); salvarR(); }
+      tk.tipo = b.dataset.tp; tk.base = lojaDe(tk.tipo)[tk.k] || "";
+      if (tk.exp) gravarTeclado(); desenharLinha(); inp.focus();
+    } else if (b.id === "lnOk") terminarLinha(true);
+    else if (b.id === "lnTira") { delete lojaDe(tk.tipo)[tk.k]; tk.base = ""; tk.exp = ""; tk.mudou = true; salvar(); salvarR(); terminarLinha(false); }
+  });
+  totais();
+  inp.focus({ preventScroll: true });
+  ed.scrollIntoView({ block: "nearest" });
+  setTimeout(() => { if ($("lnEd")) $("lnEd").scrollIntoView({ block: "center", behavior: "smooth" }); }, 350); // depois que o teclado do celular sobe
+}
+function desenharLinha() {
+  if (!tk || !tk.linha || !$("lnEd")) return;
+  const p = PRODUTOS.find(x => x.k === tk.k), u = p.emb.split(" ")[0].toLowerCase();
+  $("lnEd").dataset.tipo = tk.tipo;
+  $("lnEd").querySelectorAll("[data-tp]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tp === tk.tipo)));
+  $("lnBase").textContent = tk.base ? tk.base.replace(/\+/g, " + ") + " +" : "";
+  const inp = $("lnIn"), mostra = tk.exp.replace(/\+/g, " + "); if (inp.value !== mostra) { inp.value = mostra; try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} }
+  inp.placeholder = tk.base ? "peso" : "0";
+  const tot = somar(tk.base) + somar(tk.exp), outro = tk.orig[tk.tipo === "av" ? "rf" : "av"];
+  const nomeOutro = tk.tipo === "av" ? "refeitório" : "avaria";
+  $("lnTot").textContent = tot > 0 ? `= ${fmt(tot)} ${u} gravado` + (/\+$/.test(tk.exp) ? ". Outro peso soma" : "") : tk.base ? "digite o peso para somar" : "digite o peso: grava sozinho";
+  if (outro && !(tot > 0 && !/\+$/.test(tk.exp))) $("lnTot").textContent += ` · ${nomeOutro} ${outro} ${u}`;
+  $("lnTira").hidden = !lojaDe(tk.tipo)[tk.k];
+}
+// fecha o campo da linha guardando; troca só aquela linha (a lista não pula enquanto se lança)
+function terminarLinha(voltarBusca) {
+  if (!tk || !tk.linha) return;
+  const t = tk, p = PRODUTOS.find(x => x.k === t.k), u = p.emb.split(" ")[0].toLowerCase();
+  const nome = t.tipo === "rf" ? "Refeitório" : "Avaria", agora = lojaDe(t.tipo)[t.k], antes = t.orig[t.tipo];
+  pararMais(); tk = null;
+  if (t.mudou && agora && agora !== antes) contarFreq(t.k);
+  const ed = $("lnEd"); if (ed) ed.remove();
+  const li = document.querySelector(`#lista li.row[data-k="${CSS.escape(t.k)}"]`);
+  if (li) li.outerHTML = linhaCompacta(p);
+  if (foco) { foco = null; lidoAtual = null; }
+  totais(); renderFreq();
+  if (t.mudou && agora !== antes) toast(agora ? `${nome}: ${p.nome} ${agora} ${u}` : `${nome} de ${p.nome} tirada`);
+  if (voltarBusca && buscaAoAbrir) voltarParaBusca(true);
+}
+function abrirTecladoFolha(k) {
   const p = PRODUTOS.find(x => x.k === k); if (!p) return;
   const tipo = !(k in qtd) && k in qtdR ? "rf" : "av";
   tk = { k, tipo, base: lojaDe(tipo)[k] || "", exp: "", orig: { av: qtd[k], rf: qtdR[k] }, mudou: false };
@@ -1109,10 +1240,11 @@ function desenharTeclado() {
   const ja = t => tk.orig[t] && !(t === tk.tipo && tk.mudou) ? `já tem ${tk.orig[t]} ${u}` : lojaDe(t)[tk.k] ? `${lojaDe(t)[tk.k]} ${u}` : "";
   $("tkAvJa").textContent = ja("av"); $("tkRfJa").textContent = ja("rf");
   const e = tk.exp.replace(/\+/g, " + ");
-  $("tkExp").innerHTML = (tk.base ? `<span class="tkBase">${esc(tk.base)} +</span> ` : "") + (e ? esc(e) : tk.base ? `<span class="tkPh">peso</span>` : "0");
+  const proximo = /\+$/.test(tk.exp);
+  $("tkExp").innerHTML = (tk.base ? `<span class="tkBase">${esc(tk.base.replace(/\+/g, " + "))} +</span> ` : "") + (e ? esc(e) : tk.base ? `<span class="tkPh">peso</span>` : "0") + (proximo ? ` <span class="tkPh">peso</span>` : "");
   $("tkExp").classList.toggle("vz", !e && !tk.base);
   const tot = somar(tk.base) + somar(tk.exp);
-  $("tkTot").textContent = tk.base ? (e ? `= ${fmt(tot)} ${u}` : `digite o peso para somar`) : tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? `${u}, já gravado` : "grava sozinho enquanto digita";
+  $("tkTot").textContent = proximo ? `= ${fmt(tot)} ${u} gravado. Outro peso soma, ou Pronto` : tk.base ? (e ? `= ${fmt(tot)} ${u}` : `digite o peso para somar`) : tk.exp.includes("+") && tot > 0 ? `= ${fmt(tot)} ${u}` : tk.exp ? `${u}, já gravado` : "digite o peso: grava sozinho";
   const naFolha = typeof filaFolha !== "undefined" && !!filaFolha;
   $("tkSalvar").textContent = naFolha && filaFolha.i < filaFolha.itens.length - 1 ? "Próxima" : "Pronto";
   $("tkApaga").hidden = !lojaDe(tk.tipo)[tk.k] || naFolha;
@@ -1135,7 +1267,24 @@ function teclar(t) {
   const mudou = e !== tk.exp || t === "del";
   tk.exp = e; if (mudou) gravarTeclado(); desenharTeclado();
 }
-function fecharTeclado() { $("tecl").hidden = true; document.body.classList.remove("tkAberto"); tk = null; totais(); }
+// "+" automático (26/12/2026, Lincoln: "só coloca o valor, ele salva; se precisar colocar mais valores, já aparece o +"):
+// parou de digitar por 1,5 s, o peso fica gravado e o visor já espera o próximo, que soma. ⌫ tira o "+".
+const ESPERA_MAIS = 1500;
+let tMais = null;
+function pararMais() { clearTimeout(tMais); tMais = null; const b = $("tkAuto"); if (b) b.classList.remove("corre"); }
+function agendarMais() {
+  pararMais();
+  if (!tk) return;
+  const ult = tk.exp.split("+").pop();
+  if (!ult || /,$/.test(ult) || !(somar(ult) > 0)) return;
+  const bar = $("tkAuto"); if (bar) { bar.classList.remove("corre"); void bar.offsetWidth; bar.classList.add("corre"); }
+  tMais = setTimeout(() => {
+    tMais = null; if (bar) bar.classList.remove("corre");
+    if (!tk || tk.exp.split("+").pop() !== ult) return;
+    tk.exp += "+"; if (tk.linha) desenharLinha(); else desenharTeclado();
+  }, ESPERA_MAIS);
+}
+function fecharTeclado() { pararMais(); $("tecl").hidden = true; document.body.classList.remove("tkAberto"); tk = null; totais(); }
 // fecha o teclado com o que já foi gravado; avisa o que ficou
 function terminarTeclado(voltarBusca) {
   if (!tk) return;
@@ -1194,7 +1343,7 @@ $("tecl").addEventListener("click", e => {
   if (!tk || tk.tipo === b.dataset.tipo) return;
   const velho = tk.tipo; // o número digitado vai junto para o outro tipo; o tipo de antes volta ao que era
   if (tk.mudou) { if (tk.orig[velho]) lojaDe(velho)[tk.k] = tk.orig[velho]; else delete lojaDe(velho)[tk.k]; salvar(); salvarR(); }
-  tk.tipo = b.dataset.tipo; tk.base = lojaDe(tk.tipo)[tk.k] || "";
+  pararMais(); tk.tipo = b.dataset.tipo; tk.base = lojaDe(tk.tipo)[tk.k] || "";
   if (tk.exp) gravarTeclado(); desenharTeclado();
 }));
 document.addEventListener("keydown", e => {
@@ -1210,7 +1359,7 @@ document.addEventListener("keydown", e => {
 });
 // tocar na linha do produto (ou num "mais lançados") abre o teclado
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-ed],[data-rm]")) return;
+  if (e.target.closest("[data-ed],[data-rm],#lnEd")) return;
   const el = e.target.closest("[data-abrir]"); if (!el || !$("main").contains(el)) return;
   abrirTeclado(el.dataset.abrir);
 });
@@ -1245,7 +1394,7 @@ function renderFinal() {
   $("fEnviar").disabled = !pend;
   // celular do colega: o cartão 2 some (ele manda pelo botão verde da tela de lançados)
   $("fcAp").hidden = !ligado; $("fDeslBox").hidden = !ligado;
-  renderPassos();
+  renderPassos(); renderZerar();
 }
 $("abrirPdf").addEventListener("click", () => { abrirFolha(); concluir(); });
 function abrirFolha() {
@@ -1260,6 +1409,7 @@ let acaoPDF = null, acaoPrint = null, acaoShare = null;
 $("sheet").addEventListener("click", e => {
   const b = e.target.closest("[data-tipo]"); if (!b) return;
   $("tipo").value = b.dataset.tipo; msg("");
+  if (b.classList.contains("bpdf") && !(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }))) setTimeout(zapFeito, 500);
   const fn = b.classList.contains("bpdf") ? acaoPDF : b.classList.contains("bprint") ? acaoPrint : acaoShare;
   if (fn) fn(b.dataset.tipo);
 });
@@ -1404,11 +1554,20 @@ acaoPDF = tipo => {
   marcarFeito("av"); toast("PDF salvo em Downloads");
 };
 (function () { try { const f = new File(["x"], "x.pdf", { type: "application/pdf" }); if (navigator.canShare && navigator.canShare({ files: [f] })) document.querySelectorAll(".bshare").forEach(b => b.hidden = false); } catch (e) {} })();
+// zerar só depois de concluir e mandar o PDF no WhatsApp (26/12/2026, Lincoln). O e-mail continua como sempre foi.
+const hLista = () => hashTxt(JSON.stringify([qtd, qtdR]));
+function zapFeito() { feito.zapH = hLista(); marcarFeito("av"); renderZerar(); }
+function zerarLiberado() { const h = hLista(); return !!chaves().length && feito.zapH === h && (!dashCodigo() || feito.fimH === h); }
+function renderZerar() {
+  const ok = zerarLiberado(), n = chaves().length;
+  [$("limpar"), $("fZerar")].forEach(b => { if (!b) return; b.disabled = !ok; b.textContent = ok ? "Zerar lançamentos" : "Zerar (depois de concluir e mandar o PDF no WhatsApp)"; });
+  $("zonaZerar").hidden = !n;
+}
 acaoShare = async tipo => {
   const p = preparar(tipo); if (!p) return;
   const doc = fazerPDF(p); if (!doc) return;
   const file = new File([doc.output("blob")], p.nome, { type: "application/pdf" });
-  try { await navigator.share({ files: [file], title: p.nome }); marcarFeito("av"); }
+  try { await navigator.share({ files: [file], title: p.nome }); zapFeito(); }
   catch (e) { if (e && e.name !== "AbortError") msg("Não deu para compartilhar. Use o PDF.", true); }
 };
 // backup
@@ -1990,6 +2149,48 @@ async function dashDespachar() {
   dashOcupado = false;
   renderDash();
 }
+// Aba "Todos" (26/12/2026, Lincoln: "qualquer um com app pode olhar o que está sendo lançado de qualquer dispositivo"):
+// mostra o que cada celular (e o Painel) lançou hoje, pelo que já chegou ao sistema. Atualiza a cada 15 s com a aba aberta.
+let lojaOcupado = false, lojaTimer = null;
+async function lojaVer() {
+  clearTimeout(lojaTimer);
+  if (vista !== "loja" || document.hidden) return;
+  lojaTimer = setTimeout(lojaVer, 15000);
+  const codigo = dashCodigo();
+  if (!codigo) { $("lojaSt").textContent = "este celular ainda não está ligado"; $("lojaLista").innerHTML = `<div class="empty"><b>Ligue este celular ao Painel</b>Com o celular liberado pelo Lincoln, aqui aparece o que todos estão lançando hoje.</div>`; return; }
+  if (lojaOcupado) return;
+  lojaOcupado = true;
+  try {
+    if (Object.keys(dashPend()).length) await dashDespachar(); // o que este celular lançou vai antes, para aparecer junto
+    const r = await fetch(URL_DASH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo, acao: "ver" }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.erro || "falhou");
+    lojaRender(j.aparelhos || []);
+    $("lojaSt").textContent = `atualizado às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  } catch (e) {
+    $("lojaSt").textContent = navigator.onLine ? "não deu para atualizar agora" : "sem internet";
+  }
+  lojaOcupado = false;
+}
+function lojaRender(aps) {
+  const hora = t => t ? new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+  const q = n => String(Math.round(n * 1000) / 1000).replace(".", ",");
+  if (!aps.length) { $("lojaLista").innerHTML = `<div class="empty"><b>Nada lançado hoje</b>Quando alguém lançar, aparece aqui, separado por celular.</div>`; return; }
+  $("lojaLista").innerHTML = aps.map(a => {
+    const itens = a.itens.slice().sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
+    const tot = { av: {}, rf: {} };
+    itens.forEach(i => { tot[i.tipo][i.un] = (tot[i.tipo][i.un] || 0) + i.qtd; });
+    const soma = t => Object.entries(tot[t]).map(([u, n]) => `${q(n)} ${u.toLowerCase()}`).join(" + ");
+    const resumo = [soma("av") ? `Avaria ${soma("av")}` : "", soma("rf") ? `Refeitório ${soma("rf")}` : ""].filter(Boolean).join(" · ");
+    return `<section class="lojaCel${a.meu ? " meu" : ""}">
+      <h3><span>${esc(a.nome)}${a.meu ? " <em>este celular</em>" : ""}</span><small>${a.em ? "último às " + hora(a.em) : ""}</small></h3>
+      <p class="lojaRes">${itens.length} ${itens.length === 1 ? "item" : "itens"}${resumo ? ": " + esc(resumo) : ""}</p>
+      <ul>${itens.map(i => `<li><span>${esc(i.nome)}<small>Cód. ${esc(i.cod)}</small></span><b class="${i.tipo === "rf" ? "r" : ""}">${q(i.qtd)} ${esc(i.un.toLowerCase())}${i.tipo === "rf" ? "<small>refeitório</small>" : ""}</b></li>`).join("")}</ul>
+    </section>`;
+  }).join("");
+}
+$("lojaAtualizar").addEventListener("click", () => { lojaOcupado = false; lojaVer(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && vista === "loja") lojaVer(); });
 function renderDash() {
   const lig = !!dashCodigo(), ruim = !!lsLer(KEY_DASH_RUIM), n = Object.keys(dashPend()).length, ok = lsLer(KEY_DASH_OK);
   const esp = !!lsLer(KEY_PED) && (!lig || ruim);
@@ -2124,6 +2325,7 @@ function renderPassos() {
   $("fPassos").innerHTML =
     linha("Avarias", !nAv ? "nenhuma" : !cod ? "falta ligar com código" : feito.fim ? "enviadas ao site" : `${nAv} para o site`) +
     linha("PDF", !ks.length ? "nada lançado" : !cod ? "falta ligar com código" : nP ? "aguardando internet" : feito.fim ? "indo para o e-mail" : "vai para o e-mail da AC2") +
+    linha("WhatsApp", !ks.length ? "nada lançado" : feito.zapH === hLista() ? "PDF mandado: já pode zerar" : "mandar o PDF para zerar") +
     linha("Refeitório", !nAp ? "nenhum" : cod ? (feito.fim ? "enviado ao sistema" : `${nAp} para o sistema`) : feito.fim ? (ligado ? "enviado à planilha" : "conferir no WhatsApp") : ligado ? `${nAp} para a planilha` : `${nAp} para o líder no WhatsApp`);
 }
 function limparLancados() { lsTira(KEY_ZAP); qtd = {}; qtdR = {}; enviados = {}; feito = {}; salvar(); salvarR(); try { localStorage.setItem(KEY_FEITO, "{}"); } catch (e) {} }
@@ -2141,47 +2343,51 @@ let popModo = "zerar";
 function abrirPop(modo) {
   popModo = modo;
   const n = chaves().length, zap = modo === "zap";
-  $("popTit").textContent = zap ? "A mensagem foi enviada no WhatsApp?" : "Os itens já foram enviados?";
-  $("popTxt").textContent = zap ? "Se foi enviada, a lista será zerada." : `${n} ${n === 1 ? "item lançado" : "itens lançados"}. Se ainda não foram enviados, o app envia agora e depois zera.`;
-  $("popSim").textContent = zap ? "Sim, zerar" : "Sim, já enviei. Zerar";
-  $("popNao").textContent = zap ? "Não, abrir o WhatsApp" : "Não, enviar agora";
+  $("popTit").textContent = zap ? "A mensagem foi enviada no WhatsApp?" : "Zerar a lista?";
+  $("popTxt").textContent = zap ? "Se foi enviada, a lista será zerada." : `${n} ${n === 1 ? "item já enviado" : "itens já enviados"} ao sistema, ao e-mail e no WhatsApp. A lista fica vazia para o próximo dia.`;
+  $("popSim").textContent = "Sim, zerar";
+  $("popNao").textContent = zap ? "Não, abrir o WhatsApp" : "Cancelar";
   $("popZerar").hidden = false;
 }
-function pedirZerar() { if (chaves().length) abrirPop("zerar"); }
-function apagarLista() { lsTira(KEY_VOLTA); $("popZerar").hidden = true; $("simLimpar").click(); }
-function zerarDepoisDeEnviar() {
-  if (!diaConcluido()) return; // sem código, por exemplo: nada foi enviado, então nada é apagado
-  if (dashCodigo()) { setTimeout(apagarLista, 1200); return; } // tudo foi para o sistema (fica guardado até a internet confirmar)
-  if (urlPlanilha()) {
-    let n = 0;
-    const iv = setInterval(() => { n++; if (!aEnviar().some(x => x.falta > 0)) { clearInterval(iv); apagarLista(); } else if (n > 20) clearInterval(iv); }, 1000);
-  } else if (chaves().some(temRef)) lsPor(KEY_VOLTA, "1");
-  else setTimeout(apagarLista, 1200);
+function pedirZerar() {
+  if (!chaves().length) return;
+  if (!zerarLiberado()) { toast("Primeiro toque em Concluir e enviar e mande o PDF no WhatsApp."); return; }
+  abrirPop("zerar");
 }
+function apagarLista() { lsTira(KEY_VOLTA); $("popZerar").hidden = true; $("simLimpar").click(); }
 function verificaVolta() { if (lsLer(KEY_VOLTA) && chaves().length && $("popZerar").hidden) abrirPop("zap"); }
 $("popSim").addEventListener("click", apagarLista);
 $("popNao").addEventListener("click", () => {
   $("popZerar").hidden = true;
   if (popModo === "zap") { abrirFolha(); reabrirZap(); return; }
-  abrirFolha(); concluir(); zerarDepoisDeEnviar();
 });
 $("popZerar").addEventListener("click", e => { if (e.target.id === "popZerar") { $("popZerar").hidden = true; } });
 function concluir() {
   if (!chaves().length) return;
   const cod = !!dashCodigo(); // sem código o aproveitamento ainda vai para o líder; avarias e PDFs esperam o código
   const h = hashTxt(JSON.stringify([qtd, qtdR]));
-  if (cod && feito.fimH === h) { if (!reabrirZap()) msg("Este dia já foi enviado. Nada mudou desde então."); return; }
+  if (cod && feito.fimH === h) {
+    if (feito.zapH !== h) { mandarZap(); return; }
+    if (!reabrirZap()) msg("Este dia já foi enviado. Nada mudou desde então. Já pode zerar."); return;
+  }
   if ((new Date(hojeISO()) - new Date(lancDia())) / 864e5 > 7) { msg("Estes lançamentos têm mais de 7 dias e o sistema não aceita mais. Avise o líder antes de zerar.", true); return; }
   $("dataPdf").value = $("envData").value = lancDia();
   let n = 0;
   if (cod) { dashEnviar(); n = pdfEnfileirar(); pdfDespachar(); feito.fimH = h; marcarFeito("fim"); }
   // com o código, o refeitório já foi junto para o sistema (entra direto no Aproveitamento): não manda de novo nem pelo WhatsApp
-  if (cod) { msg(`Avarias e refeitório enviados ao sistema e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail.`); return; }
+  if (cod) { msg(`Avarias e refeitório enviados ao sistema e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail. Agora mande o PDF no WhatsApp.`); mandarZap(); return; }
   const temNovo = aEnviar().some(x => x.falta > 0);
   if (temNovo && urlPlanilha()) enviar(false);
   else if (temNovo) mandarLider(false);
   else if (!cod && reabrirZap()) return;
   else msg(cod ? `Avarias enviadas ao site e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail.` : "Ligue este celular ao Painel (botão abaixo): o Lincoln confirma e ele liga sozinho.", !cod);
+}
+// abre o compartilhar do celular com o PDF do dia (escolher o WhatsApp); sem compartilhar, baixa o PDF
+function mandarZap() {
+  const pode = (() => { try { return navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }); } catch (e) { return false; } })();
+  $("tipo").value = "TUDO";
+  if (pode) acaoShare("TUDO");
+  else { acaoPDF("TUDO"); setTimeout(zapFeito, 500); msg("PDF baixado: mande ele no WhatsApp. Depois já pode zerar."); }
 }
 function pedInicio() { if (!pedPrecisa()) return; if (pedLer()) pedChecar(); else pedPedir(); pedRender(); }
 window.addEventListener("online", () => { dashDespachar(); pdfDespachar(); pedInicio(); });
