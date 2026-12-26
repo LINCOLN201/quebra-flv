@@ -269,4 +269,4 @@ async function folhaArquivos(files) {
 }
 $("imprimirFolha").addEventListener("click", imprimirFolha);
 $("lerFolhaFoto").addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) folhaArquivos(fs); });
-$("tkPular").addEventListener("click", () => { fecharTeclado(); folhaSeguinte(false); });
+$("tkPular").addEventListener("click", () => { desfazerTeclado(); fecharTeclado(); folhaSeguinte(false); }); // pular não lança nada
