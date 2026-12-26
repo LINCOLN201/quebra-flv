@@ -726,14 +726,30 @@ const KEY_DIA = "quebra-flv-dia";
 function diaLanc() { try { return localStorage.getItem(KEY_DIA) || ""; } catch (e) { return ""; } }
 function marcaDia() { try { if (!chaves().length) localStorage.removeItem(KEY_DIA); else if (!diaLanc()) localStorage.setItem(KEY_DIA, hojeISO()); } catch (e) {} }
 const lancDia = () => diaLanc() || hojeISO();
-function salvarR() { marcaDia(); try { localStorage.setItem(KEY_RX, JSON.stringify(qtdR)); localStorage.setItem(KEY_ENV, JSON.stringify(enviados)); } catch (e) {} }
+function salvarR() { marcaDia(); try { localStorage.setItem(KEY_RX, JSON.stringify(qtdR)); localStorage.setItem(KEY_ENV, JSON.stringify(enviados)); } catch (e) {} agendarNuvem(); }
 // tipo de lançamento: campo Refeitório = aproveitamento; campo principal = avaria
 let tipoAtual = "AVARIAS";
 const ehAprov = t => t !== "AVARIAS";
 function qv(k) { if (tipoAtual === "TUDO") return qtd[k] || qtdR[k] || ""; return (ehAprov(tipoAtual) ? qtdR[k] : qtd[k]) || ""; }
 let qtd = {};
 try { qtd = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { qtd = {}; }
-function salvar() { marcaDia(); try { localStorage.setItem(KEY, JSON.stringify(qtd)); } catch (e) {} }
+function salvar() { marcaDia(); try { localStorage.setItem(KEY, JSON.stringify(qtd)); } catch (e) {} agendarNuvem(); }
+// v36 (pedido do Lincoln: "funcionar pela nuvem, sem risco de apagar"): com o código do celular, a lista do dia vai ao
+// sistema sozinha 3 s depois de cada mudança (mesmo lote: cada envio substitui o anterior, nada repete). Sem internet
+// fica na fila e vai quando voltar. "Concluir e enviar" continua fechando o dia e mandando os PDFs.
+let tNuvem = null;
+function agendarNuvem() {
+  clearTimeout(tNuvem);
+  tNuvem = setTimeout(() => { tNuvem = null; nuvemAgora(); }, 3000);
+}
+function nuvemAgora() {
+  clearTimeout(tNuvem); tNuvem = null;
+  try {
+    if (typeof dashCodigo !== "function" || !dashCodigo()) return;
+    if (!chaves().length && !lsLer(KEY_DASH_LOTE)) return; // lista zerada e lote novo: nada a mandar
+    dashEnviar();
+  } catch (e) {}
+}
 // lançamentos antigos marcados com R passam para o campo Refeitório
 (function () {
   let velho = {}; try { velho = JSON.parse(localStorage.getItem(KEY_R) || "{}") || {}; } catch (e) {}
@@ -2089,7 +2105,7 @@ function concluir() {
   else msg(cod ? `Avarias enviadas ao site e ${n === 1 ? "PDF" : "PDFs"} a caminho do e-mail.` : "Ligue este celular com o código (botão abaixo) para enviar avarias e PDFs.", !cod);
 }
 window.addEventListener("online", () => { dashDespachar(); pdfDespachar(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden && tNuvem) nuvemAgora(); if (!document.hidden) { dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta(); } });
 renderDash(); dashDespachar(); pdfDespachar(); verificaDia(); verificaVolta();
 
 chips(); render(); if (!verRecibo()) verRecebido();
