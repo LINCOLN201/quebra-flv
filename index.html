@@ -432,13 +432,7 @@ li.row.c.ed:has(+ li.lnEd[data-tipo="rf"])::before{background:var(--d0)}
 .lnU{font-weight:700;font-size:15px;color:var(--muted)}
 .lnPe{display:flex;align-items:center;gap:12px;min-height:34px}
 .lnTot{flex:1;font-size:13.5px;font-weight:600;color:var(--muted)}
-.lnOk{border:0;background:var(--cor);color:var(--accent-fg);font:inherit;font-size:15px;font-weight:700;padding:8px 18px;border-radius:12px;cursor:pointer}
-li.lnEd[data-tipo="rf"] .lnOk{color:#fff}
-.lnTipo button:focus-visible,.lnOk:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
-.lnAuto{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--cor);transform-origin:left;transform:scaleX(0);opacity:0}
-.lnAuto.corre{opacity:1;animation:lnEnche 1.5s linear forwards}
-@keyframes lnEnche{to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){.lnAuto.corre{animation:none;transform:scaleX(1);opacity:.35}}
+li.lnEd[data-tipo="rf"] .lnTipo button:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
 .lojaTopo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 16px 4px}
 .lojaTopo b{display:block;font-family:var(--display);font-size:21px}
 .lojaTopo small{color:var(--muted);font-size:13px}
@@ -1147,7 +1141,7 @@ function abrirTeclado(k) {
 }
 function abrirLinha(k) {
   const p = PRODUTOS.find(x => x.k === k); if (!p) return;
-  if (tk && tk.linha) { if (tk.k === k) { $("lnIn").focus(); return; } terminarLinha(false); }
+  if (tk && tk.linha) { if (tk.k === k) { somarOutro(); return; } terminarLinha(false); }
   if (vista !== "produtos") mostrarVista("produtos");
   let li = document.querySelector(`#lista li.row[data-k="${CSS.escape(k)}"]`);
   if (!li) { foco = k; lidoAtual = null; filtro = "todos"; limite = PAGE; chips(); render(); li = document.querySelector(`#lista li.row[data-k="${CSS.escape(k)}"]`); }
@@ -1160,14 +1154,13 @@ function abrirLinha(k) {
   li.insertAdjacentHTML("afterend", `<li class="lnEd" id="lnEd">
     <div class="lnTipo" role="group" aria-label="Tipo do lançamento"><button type="button" data-tp="av">Avaria</button><button type="button" data-tp="rf" class="r">Refeitório</button></div>
     <label class="lnCampo"><span class="lnBase" id="lnBase"></span><input id="lnIn" size="1" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Quantidade de ${esc(p.nome)}"><span class="lnU">${u}</span></label>
-    <div class="lnPe"><small class="lnTot" id="lnTot" aria-live="polite"></small><button type="button" class="lnk" id="lnTira" hidden>Tirar</button><button type="button" class="lnOk" id="lnOk">Pronto</button></div>
-    <i class="lnAuto" id="tkAuto" aria-hidden="true"></i></li>`);
+    <div class="lnPe"><small class="lnTot" id="lnTot" aria-live="polite"></small><button type="button" class="lnk" id="lnTira" hidden>Tirar</button></div></li>`);
   desenharLinha();
   const inp = $("lnIn");
   inp.addEventListener("input", () => {
     let v = inp.value.replace(/\s/g, "").replace(/\./g, ",").replace(/[^\d,+]/g, "").replace(/\++/g, "+").replace(/^\+/, "").replace(/,+/g, ",");
     v = v.split("+").map(x => { const i = x.indexOf(","); return i < 0 ? x : x.slice(0, i + 1) + x.slice(i + 1).replace(/,/g, ""); }).join("+");
-    tk.exp = v; gravarTeclado(); desenharLinha(); agendarMais();
+    tk.exp = v; gravarTeclado(); desenharLinha(); atualizarLinhaAberta();
   });
   inp.addEventListener("keydown", e => {
     if (e.key === "Backspace" && /\+\s*$/.test(inp.value) && inp.selectionStart === inp.value.length) { e.preventDefault(); pararMais(); tk.exp = tk.exp.replace(/\+$/, ""); desenharLinha(); }
@@ -1184,14 +1177,33 @@ function abrirLinha(k) {
       const velho = tk.tipo; pararMais(); // o número digitado vai junto para o outro tipo; o de antes volta ao que era
       if (tk.mudou) { if (tk.orig[velho]) lojaDe(velho)[tk.k] = tk.orig[velho]; else delete lojaDe(velho)[tk.k]; salvar(); salvarR(); }
       tk.tipo = b.dataset.tp; tk.base = lojaDe(tk.tipo)[tk.k] || "";
-      if (tk.exp) gravarTeclado(); desenharLinha(); inp.focus();
-    } else if (b.id === "lnOk") terminarLinha(true);
+      if (tk.exp) gravarTeclado(); desenharLinha(); atualizarLinhaAberta(); inp.focus();
+    }
     else if (b.id === "lnTira") { delete lojaDe(tk.tipo)[tk.k]; tk.base = ""; tk.exp = ""; tk.mudou = true; salvar(); salvarR(); terminarLinha(false); }
   });
   totais();
   inp.focus({ preventScroll: true });
   ed.scrollIntoView({ block: "nearest" });
   setTimeout(() => { if ($("lnEd")) $("lnEd").scrollIntoView({ block: "center", behavior: "smooth" }); }, 350); // depois que o teclado do celular sobe
+}
+// v39 (29/12/2026, Lincoln: "colocava o número; quando clicava de novo no nome, já aparecia o mais, já somava"):
+// sem botão Pronto e sem o "+" que aparecia sozinho depois de 1,5 s. Digitou, gravou. Tocar de novo no nome
+// do produto põe o "+" e o próximo número soma. Fecha com o OK do teclado do celular, tocando em outro produto ou fora.
+function somarOutro() {
+  if (!tk || !tk.linha) return;
+  const ult = tk.exp.split("+").pop();
+  if (ult && somar(ult) > 0 && !/,$/.test(ult)) { tk.exp += "+"; desenharLinha(); }
+  const inp = $("lnIn"); if (inp) { inp.focus({ preventScroll: true }); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} }
+  const li = document.querySelector(`#lista li.row[data-k="${CSS.escape(tk.k)}"]`);
+  if (li) { li.classList.remove("flash"); void li.offsetWidth; li.classList.add("flash"); }
+}
+// troca só os valores mostrados na linha aberta (avaria/refeitório), sem redesenhar a lista
+function atualizarLinhaAberta() {
+  if (!tk || !tk.linha) return;
+  const p = PRODUTOS.find(x => x.k === tk.k), li = document.querySelector(`#lista li.row[data-k="${CSS.escape(tk.k)}"]`);
+  if (!p || !li) return;
+  const tmp = document.createElement("template"); tmp.innerHTML = linhaCompacta(p).trim();
+  const novo = tmp.content.firstElementChild; novo.classList.add("ed"); li.replaceWith(novo);
 }
 function desenharLinha() {
   if (!tk || !tk.linha || !$("lnEd")) return;
@@ -1203,7 +1215,7 @@ function desenharLinha() {
   inp.placeholder = tk.base ? "peso" : "0";
   const tot = somar(tk.base) + somar(tk.exp), outro = tk.orig[tk.tipo === "av" ? "rf" : "av"];
   const nomeOutro = tk.tipo === "av" ? "refeitório" : "avaria";
-  $("lnTot").textContent = tot > 0 ? `= ${fmt(tot)} ${u} gravado` + (/\+$/.test(tk.exp) ? ". Outro peso soma" : "") : tk.base ? "digite o peso para somar" : "digite o peso: grava sozinho";
+  $("lnTot").textContent = tot > 0 ? `= ${fmt(tot)} ${u} gravado` + (/\+$/.test(tk.exp) ? ". Digite o outro peso" : ". Toque no nome para somar outro") : tk.base ? "digite o peso para somar" : "digite o peso: grava sozinho";
   if (outro && !(tot > 0 && !/\+$/.test(tk.exp))) $("lnTot").textContent += ` · ${nomeOutro} ${outro} ${u}`;
   $("lnTira").hidden = !lojaDe(tk.tipo)[tk.k];
 }
@@ -1358,6 +1370,7 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
 });
 // tocar na linha do produto (ou num "mais lançados") abre o teclado
+document.addEventListener("pointerdown", e => { if (tk && tk.linha && e.target.closest("li.row.ed") && !e.target.closest("[data-ed],[data-rm]")) e.preventDefault(); });
 document.addEventListener("click", e => {
   if (e.target.closest("[data-ed],[data-rm],#lnEd")) return;
   const el = e.target.closest("[data-abrir]"); if (!el || !$("main").contains(el)) return;
